@@ -69,14 +69,15 @@ function spriteUri(key) {
   return 'data:image/png;base64,' + fs.readFileSync(source).toString('base64');
 }
 
-function palaceBackdropUri() {
+function palaceLayerUri(layerName) {
+  const filename = 'palace-' + layerName + '-4k.webp';
   const candidates = [
-    path.join(__dirname, '../docs/assets/palace-3d-4k.jpg'),
-    path.join(__dirname, '../apps/aquarium/docs/assets/palace-3d-4k.jpg')
+    path.join(__dirname, '../docs/assets', filename),
+    path.join(__dirname, '../apps/aquarium/docs/assets', filename)
   ];
   const source = candidates.find(p => fs.existsSync(p));
-  if (!source) throw new Error('Missing 4K 3D palace backdrop: palace-3d-4k.jpg');
-  return 'data:image/jpeg;base64,' + fs.readFileSync(source).toString('base64');
+  if (!source) throw new Error('Missing 4K 3D palace layer: ' + filename);
+  return 'data:image/webp;base64,' + fs.readFileSync(source).toString('base64');
 }
 
 function spriteHeight(entry) {
@@ -207,10 +208,15 @@ function renderSchool(school, schoolIndex) {
     school.label + ' · ' + school.count + ' small fish · shared sprite atlas</title>' + outbound + inbound + '</g>';
 }
 
-function renderSpecialCreatures() {
+function renderFarSpecialCreatures() {
+  return '<g id="atlanticFarCreatures" opacity="0.72" filter="url(#spriteShadow)">' +
+    '<g transform="translate(766 96)"><animateTransform attributeName="transform" type="translate" values="0 0;-280 8;0 0" dur="22s" repeatCount="indefinite"/><use href="#sharkSprite"/><title>Distant shark gliding behind the palace</title></g>' +
+    '</g>';
+}
+
+function renderMidSpecialCreatures() {
   return '<g id="atlanticLargeCreatures" filter="url(#spriteShadow)">' +
     '<g transform="translate(238 58)"><animateTransform attributeName="transform" type="translate" values="-40 0;260 4;560 -2" dur="24s" repeatCount="indefinite"/><use href="#mantaSprite"/><title>Manta ray gliding over the Atlantis arch</title></g>' +
-    '<g transform="translate(766 92)"><animateTransform attributeName="transform" type="translate" values="0 0;-72 3;0 0" dur="20s" repeatCount="indefinite"/><use href="#sharkSprite"/><title>Small distant shark silhouette</title></g>' +
     '<g transform="translate(590 62)"><animateTransform attributeName="transform" type="translate" values="0 0;28 -4;0 0" dur="18s" repeatCount="indefinite"/><use href="#turtleSprite"/><title>Sea turtle drifting above the ruins</title></g>' +
     '</g>';
 }
@@ -294,25 +300,33 @@ function buildSvg(data) {
   const body = [];
   body.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(data.name) + ' directed aquarium">');
   body.push('<defs>' +
-    '<linearGradient id="godRayGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4f7ff" stop-opacity=".24"/><stop offset=".65" stop-color="#6ce2f0" stop-opacity=".07"/><stop offset="1" stop-color="#043958" stop-opacity="0"/></linearGradient>' +
-    '<radialGradient id="depthVignette" cx="50%" cy="46%" r="68%"><stop offset=".55" stop-color="#011426" stop-opacity="0"/><stop offset="1" stop-color="#011020" stop-opacity=".42"/></radialGradient>' +
+    '<linearGradient id="godRayGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4f7ff" stop-opacity=".22"/><stop offset=".65" stop-color="#6ce2f0" stop-opacity=".06"/><stop offset="1" stop-color="#043958" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="depthVignette" cx="50%" cy="46%" r="68%"><stop offset=".58" stop-color="#011426" stop-opacity="0"/><stop offset="1" stop-color="#011020" stop-opacity=".38"/></radialGradient>' +
     '<filter id="spriteShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#011426" flood-opacity=".55"/></filter>' +
     '<filter id="uiShadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".45"/></filter>' +
-    '<image id="palace3dBackdrop" href="' + palaceBackdropUri() + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
+    '<image id="palaceBg4k" href="' + palaceLayerUri('bg') + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
+    '<image id="palaceMid4k" href="' + palaceLayerUri('mid') + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
+    '<image id="palaceFg4k" href="' + palaceLayerUri('fg') + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
     creatureSpriteDefs() + schoolSpriteDefs() + '</defs>');
-  // Layer 0: 4K 3D-rendered Atlantis six-wing angelic palace & reef backdrop
-  body.push('<use href="#palace3dBackdrop"/>');
-  // Layer 1: Animated water surface, caustics & breathing volumetric god-rays
-  body.push('<path d="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14" fill="none" stroke="#d5fbff" stroke-width="2.5" opacity=".52"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 23 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14"/></path>');
-  body.push('<g fill="url(#godRayGrad)"><path d="M75 0 L155 0 L255 310 L-20 310Z M340 0 L414 0 L496 310 L282 310Z M665 0 L745 0 L820 310 L578 310Z"><animate attributeName="opacity" values=".55;.95;.55" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/></path></g>');
-  body.push('<g fill="none" stroke="#bff5ef" opacity=".18"><path d="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"><animate attributeName="d" dur="11s" repeatCount="indefinite" values="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42;M0 42 Q110 57 220 42 T440 42 T660 42 T880 42;M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"/></path><path d="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70;M0 70 Q110 85 220 70 T440 70 T660 70 T880 70;M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"/></path></g>');
-  // Layer 2-4: Depth-layered schools, large creatures, bubbles & reef inhabitants
+  // Depth 0: 4K realistic water surface, distant canyon ridges & sunken ruins
+  body.push('<use href="#palaceBg4k"/>');
+  // Depth 1 (BEHIND 3D Palace): Far school + distant shark pass behind columns & through the arch
   body.push(renderSchool(SCHOOLS[0], 0));
-  body.push(renderSpecialCreatures());
+  body.push(renderFarSpecialCreatures());
+  // Depth 2: 4K 3D Atlantis Palace + flanking rocky reef ledges + midground kelp & corals
+  body.push('<use href="#palaceMid4k"/>');
+  // Animated water surface shimmer, caustics & breathing volumetric god-rays
+  body.push('<path d="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14" fill="none" stroke="#d5fbff" stroke-width="2.2" opacity=".48"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 23 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14"/></path>');
+  body.push('<g fill="url(#godRayGrad)"><path d="M75 0 L155 0 L255 310 L-20 310Z M340 0 L414 0 L496 310 L282 310Z M665 0 L745 0 L820 310 L578 310Z"><animate attributeName="opacity" values=".50;.92;.50" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/></path></g>');
+  body.push('<g fill="none" stroke="#bff5ef" opacity=".16"><path d="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"><animate attributeName="d" dur="11s" repeatCount="indefinite" values="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42;M0 42 Q110 57 220 42 T440 42 T660 42 T880 42;M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"/></path><path d="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70;M0 70 Q110 85 220 70 T440 70 T660 70 T880 70;M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"/></path></g>');
+  // Depth 3 (IN FRONT of Palace, BEHIND Foreground Reef & Kelp): Mid/near schools, manta, turtle, bubbles & reef creatures
+  body.push(renderMidSpecialCreatures());
   body.push(renderSchool(SCHOOLS[1], 1));
   body.push(bubbleField());
   body.push(renderSchool(SCHOOLS[2], 2));
   ROSTER.forEach((entry, index) => body.push(renderCreature(entry, data, index)));
+  // Depth 4 (Foreground Occluder): Close-up 3D rocky reef, branching corals & tall kelp framing left/right
+  body.push('<use href="#palaceFg4k" pointer-events="none"/>');
   // Subtle underwater depth vignette
   body.push('<rect width="880" height="360" fill="url(#depthVignette)" pointer-events="none"/>');
   body.push('<g transform="translate(16 16)" filter="url(#uiShadow)"><rect width="172" height="42" rx="10" fill="#06233b" fill-opacity=".86" stroke="#6ed8f4" stroke-opacity=".5"/><text x="13" y="16" fill="#d9f7ff" font-family="ui-sans-serif,Arial" font-size="10" font-weight="700">AQUARIUM HAPPINESS</text><rect x="13" y="23" width="145" height="10" rx="5" fill="#123b56"/><rect x="13" y="23" width="113" height="10" rx="5" fill="#46dc87"><animate attributeName="width" values="113;113;121;121;113" keyTimes="0;.625;.65;.72;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></rect><text x="162" y="32" text-anchor="end" fill="#fff" font-family="ui-monospace,monospace" font-size="9">78%</text></g>');
