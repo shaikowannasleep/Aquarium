@@ -142,7 +142,8 @@ ok('same profile bakes the same directed aquarium', svg === svgAgain);
 ok('svg has an xml root', svg.startsWith('<svg') && svg.endsWith('</svg>'));
 ok('svg has no <script>', !/<script/i.test(svg));
 ok('three school sprite definitions are embedded', (svg.match(/id="schoolSprite/g) || []).length === 3);
-ok('three schools contain 120 fish each', SCHOOLS.length === 3 && SCHOOLS.every(s => s.count === 120) && (svg.match(/120 small fish/g) || []).length === 3);
+ok('three schools use separated organic fish streams',
+   SCHOOLS.length === 3 && SCHOOLS.every(s => s.count >= 25 && s.count <= 45 && svg.includes(s.count + ' small fish')));
 ok('schools use slow two-way swim legs',
    (svg.match(/schoolSprite/g) || []).length >= 63 &&
    SCHOOLS.every(s => s.seconds >= 20 && svg.includes('dur="' + s.seconds + 's"')));
