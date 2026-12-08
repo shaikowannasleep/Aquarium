@@ -26,33 +26,33 @@ const SPRITE_META = {
 
 const ROSTER = [
   // Six coral-anchored seahorses: bob only, never turn or join a flock.
-  { key: 'orange_seahorse', role: 'seahorse', depth: 'mid',  x: 92,  y: 225, w: 23, side: 'right', motion: 'bob', phase: '0s' },
-  { key: 'pink_seahorse',   role: 'seahorse', depth: 'near', x: 166, y: 245, w: 23, side: 'left',  motion: 'bob', phase: '-3s' },
-  { key: 'orange_seahorse', role: 'seahorse', depth: 'mid',  x: 344, y: 220, w: 22, side: 'right', motion: 'bob', phase: '-2s' },
-  { key: 'pink_seahorse',   role: 'seahorse', depth: 'mid',  x: 430, y: 244, w: 22, side: 'left',  motion: 'bob', phase: '-5s' },
-  { key: 'orange_seahorse', role: 'seahorse', depth: 'mid',  x: 652, y: 225, w: 22, side: 'right', motion: 'bob', phase: '-1s' },
-  { key: 'pink_seahorse',   role: 'seahorse', depth: 'near', x: 779, y: 241, w: 23, side: 'left',  motion: 'bob', phase: '-4s' },
+  { key: 'orange_seahorse', role: 'seahorse', depth: 'mid', x: 92, y: 225, w: 23, side: 'right', motion: 'bob', phase: '0s' },
+  { key: 'pink_seahorse', role: 'seahorse', depth: 'near', x: 166, y: 245, w: 23, side: 'left', motion: 'bob', phase: '-3s' },
+  { key: 'orange_seahorse', role: 'seahorse', depth: 'mid', x: 344, y: 220, w: 22, side: 'right', motion: 'bob', phase: '-2s' },
+  { key: 'pink_seahorse', role: 'seahorse', depth: 'mid', x: 430, y: 244, w: 22, side: 'left', motion: 'bob', phase: '-5s' },
+  { key: 'orange_seahorse', role: 'seahorse', depth: 'mid', x: 652, y: 225, w: 22, side: 'right', motion: 'bob', phase: '-1s' },
+  { key: 'pink_seahorse', role: 'seahorse', depth: 'near', x: 779, y: 241, w: 23, side: 'left', motion: 'bob', phase: '-4s' },
   // Bottom corridor: three crabs and two shrimp, grounded with contact shadows.
-  { key: 'red_crab',          role: 'crab',   depth: 'near', x: 154, y: 295, w: 27, side: 'right', motion: 'patrol', dx: 16,  phase: '-1s' },
-  { key: 'blue_crab',         role: 'crab',   depth: 'near', x: 400, y: 300, w: 29, side: 'left',  motion: 'patrol', dx: -15, phase: '-4s' },
-  { key: 'shore_crab',        role: 'crab',   depth: 'near', x: 705, y: 293, w: 27, side: 'right', motion: 'patrol', dx: 15,  phase: '-6s' },
-  { key: 'cleaner_shrimp',    role: 'shrimp', depth: 'near', x: 283, y: 271, w: 27, side: 'right', motion: 'reef',   dx: 10,  phase: '-2s' },
-  { key: 'peppermint_shrimp', role: 'shrimp', depth: 'near', x: 614, y: 270, w: 28, side: 'left',  motion: 'reef',   dx: -10, phase: '-5s' },
+  { key: 'red_crab', role: 'crab', depth: 'near', x: 154, y: 295, w: 27, side: 'right', motion: 'patrol', dx: 16, phase: '-1s' },
+  { key: 'blue_crab', role: 'crab', depth: 'near', x: 400, y: 300, w: 29, side: 'left', motion: 'patrol', dx: -15, phase: '-4s' },
+  { key: 'shore_crab', role: 'crab', depth: 'near', x: 705, y: 293, w: 27, side: 'right', motion: 'patrol', dx: 15, phase: '-6s' },
+  { key: 'cleaner_shrimp', role: 'shrimp', depth: 'near', x: 283, y: 271, w: 27, side: 'right', motion: 'reef', dx: 10, phase: '-2s' },
+  { key: 'peppermint_shrimp', role: 'shrimp', depth: 'near', x: 614, y: 270, w: 28, side: 'left', motion: 'reef', dx: -10, phase: '-5s' },
 ];
 
 // start = how far into its own cycle each school already is when the SVG is
 // first painted. 25-45 fish per school flowing cleanly across the temple center
 // (x=160..720, y=80..235 on 880x360 == x=220..980, y=110..330 on 1200x500).
 const SCHOOLS = [
-  { key: 'blue_tang',      label: 'azure school',   y: 96,  size: 12, count: 38, seconds: 34, start: 0.23,  seed: 11, depth: 'far'  },
-  { key: 'yellow_tang_v2', label: 'sunbeam school', y: 132, size: 12, count: 34, seconds: 40, start: 0.25,  seed: 23, depth: 'mid'  },
-  { key: 'clownfish_v2',   label: 'coral school',   y: 174, size: 12, count: 36, seconds: 46, start: 0.265, seed: 37, depth: 'near' }
+  { key: 'blue_tang', label: 'azure school', y: 96, size: 11, count: 28, seconds: 140, start: 0.18, len: 170, thick: 48, seed: 11, depth: 'far' },
+  { key: 'yellow_tang_v2', label: 'sunbeam school', y: 66, size: 12, count: 26, seconds: 100, start: 0.34, len: 160, thick: 46, seed: 23, depth: 'mid' },
+  { key: 'clownfish_v2', label: 'coral school', y: 132, size: 12, count: 25, seconds: 82, start: 0.14, len: 150, thick: 54, seed: 37, depth: 'near' }
 ];
 
 const SPECIAL_SPRITES = [
-  { id: 'mantaSprite', key: 'manta_ray', w: 42 },
+  { id: 'mantaSprite', key: 'manta_ray', w: 64 },
   { id: 'sharkSprite', key: 'blue_shark', w: 46 },
-  { id: 'turtleSprite', key: 'green_turtle_v2', w: 34 }
+  { id: 'turtleSprite', key: 'green_turtle_v2', w: 68 }
 ];
 
 function esc(value) {
@@ -110,9 +110,9 @@ function creatureMotion(entry) {
 }
 
 function facingScale(direction) {
-  // All approved side-view PNG sprites face LEFT natively. Mirror only the
-  // right-moving leg; never animate scale through zero.
-  return direction === 'right' ? -1 : 1;
+  // All approved side-view PNG sprites face RIGHT natively. Mirror only the
+  // left-moving leg; never animate scale through zero.
+  return direction === 'left' ? -1 : 1;
 }
 
 function cruiseLeg(entry, image, direction, index) {
@@ -160,17 +160,26 @@ function contactShadow(entry, h) {
 function renderCreature(entry, data, index) {
   const h = spriteHeight(entry);
   const repo = data.fish[index % Math.max(1, data.fish.length)] || { name: entry.role, lang: 'Aquarium' };
-  const image = '<use href="#creatureSprite' + index + '"/>';
+  const image = '<use href="#creatureSprite_' + entry.key + '"/>';
+  const pulse = entry.role === 'seahorse'
+    ? '<animateTransform attributeName="transform" type="scale" values="1 1;.95 1.03;1 1" dur="2.6s" begin="' + (entry.phase || '0s') + '" repeatCount="indefinite" additive="sum" calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>'
+    : '<animateTransform attributeName="transform" type="scale" values="1 1;1.04 .96;1 1" dur="1.8s" begin="' + (entry.phase || '0s') + '" repeatCount="indefinite" additive="sum" calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/>';
   const poses = entry.motion === 'cruise'
     ? cruiseLeg(entry, image, 'right', 0) + cruiseLeg(entry, image, 'left', 1)
-    : '<g transform="scale(' + facingScale(entry.side) + ' 1)">' + image + '</g>';
-  const depthOpacity = entry.depth === 'mid' ? '0.84' : '0.94';
+    : '<g transform="scale(' + facingScale(entry.side) + ' 1)">' + pulse + image + '</g>';
+  const depthOpacity = entry.depth === 'mid' ? '0.94' : '1';
   const depthFilter = entry.depth === 'mid' ? 'url(#waterTintMid)' : 'url(#creatureBlend)';
   return '<g transform="translate(' + entry.x + ' ' + entry.y + ')" opacity="' + depthOpacity + '">' +
     (entry.motion === 'cruise' ? '' : creatureMotion(entry)) +
     contactShadow(entry, h) +
     '<g filter="' + depthFilter + '">' + poses + '</g>' +
     '<title>' + esc(repo.name) + ' · ' + esc(entry.role) + ' · ' + esc(repo.lang) + '</title></g>';
+}
+
+function animatedSpriteUse(idPrefix, dur) {
+  const vals = [0, 1, 2, 3, 4, 5].map(i => '#' + idPrefix + 'F' + i).join(';');
+  return '<use href="#' + idPrefix + 'F0"><animate attributeName="href" values="' + vals +
+    '" calcMode="discrete" dur="' + dur + '" repeatCount="indefinite"/></use>';
 }
 
 function schoolSpriteDefs() {
@@ -181,10 +190,23 @@ function schoolSpriteDefs() {
       (school.size * 0.58).toFixed(1) + '" width="' + school.size + '" height="' +
       (school.size * 1.16).toFixed(1) + '" preserveAspectRatio="xMidYMid meet"/>';
   }).join('') + SPECIAL_SPRITES.map((sprite) => {
-    const source = spritePath(sprite.key);
     const meta = SPRITE_META[sprite.key] || [sprite.w, sprite.w];
     const h = Math.round(sprite.w * meta[1] / meta[0]);
-    return '<image id="' + sprite.id + '" href="data:image/png;base64,' +
+    const animFrames = [];
+    for (let i = 0; i < 6; i++) {
+      const animPath = path.join(__dirname, '../docs/assets/sprites-anim', sprite.key + '_f' + i + '.webp');
+      if (fs.existsSync(animPath)) {
+        // Account for 10px padding added around articulated frames
+        const bw = (sprite.w * 1.18).toFixed(1);
+        const bh = (h * 1.24).toFixed(1);
+        animFrames.push('<image id="' + sprite.id + 'F' + i + '" href="data:image/webp;base64,' +
+          fs.readFileSync(animPath).toString('base64') + '" x="-' + (bw / 2).toFixed(1) + '" y="-' +
+          (bh / 2).toFixed(1) + '" width="' + bw + '" height="' + bh + '" preserveAspectRatio="xMidYMid meet"/>');
+      }
+    }
+    if (animFrames.length === 6) return animFrames.join('');
+    const source = spritePath(sprite.key);
+    return '<image id="' + sprite.id + 'F0" href="data:image/png;base64,' +
       fs.readFileSync(source).toString('base64') + '" x="-' + (sprite.w / 2) + '" y="-' +
       (h / 2) + '" width="' + sprite.w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet"/>';
   }).join('');
@@ -196,62 +218,43 @@ function schoolRandom(seed, index) {
 }
 
 function renderSchool(school, schoolIndex) {
-  // Organic meandering river-stream formation with enforced separation,
-  // per-fish scale (0.65-1.15) and swim angle aligned to the wave tangent.
+  // Compact lens-shaped school with dense core, enforced separation (~1 body),
+  // shared heading field and per-fish out-of-phase bobbing.
+  const L = school.len || 160;
+  const Hh = school.thick || 50;
+  const minD = school.size * 1.05;
   const pts = [];
-  const spanX = school.depth === 'far' ? 460 : (school.depth === 'mid' ? 500 : 480);
-  const waveAmp = school.depth === 'far' ? 18 : 24;
-  const waveFreq = school.depth === 'mid' ? 1.8 : 1.5;
-  const bandSpreadY = school.depth === 'far' ? 22 : 30;
+  let k = 0;
+  let tries = 0;
 
-  for (let i = 0; i < school.count; i++) {
-    const u = (i + 0.5) / school.count; // 0..1 along the flowing stream
-    const rx = (schoolRandom(school.seed, i) - 0.5) * 26;
-    const ry = (schoolRandom(school.seed + 17, i) - 0.5) * bandSpreadY;
-    const x = (u - 0.5) * spanX + rx;
-    const phase = u * Math.PI * 2 * waveFreq + school.seed * 0.4;
-    const y = Math.sin(phase) * waveAmp + ry;
-    const scaleMin = school.depth === 'far' ? 0.65 : (school.depth === 'mid' ? 0.80 : 0.95);
-    const scaleSpan = school.depth === 'far' ? 0.20 : (school.depth === 'mid' ? 0.25 : 0.30);
-    const scale = scaleMin + schoolRandom(school.seed + 41, i) * scaleSpan;
-    const opMin = school.depth === 'far' ? 0.58 : (school.depth === 'mid' ? 0.72 : 0.85);
-    const opSpan = school.depth === 'far' ? 0.14 : (school.depth === 'mid' ? 0.16 : 0.10);
-    const opacity = opMin + schoolRandom(school.seed + 97, i) * opSpan;
-    const tangentDeg = Math.cos(phase) * 9.5;
-    const angle = tangentDeg + (schoolRandom(school.seed + 73, i) - 0.5) * 10.0;
-    pts.push({ x, y, scale, angle, opacity });
-  }
-
-  // Iterative separation pass (18-26px radius) so fish never clump into dense balls
-  const minDist = school.depth === 'far' ? 18 : (school.depth === 'mid' ? 22 : 26);
-  for (let iter = 0; iter < 6; iter++) {
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const dx = pts[j].x - pts[i].x;
-        const dy = pts[j].y - pts[i].y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 > 0.001 && d2 < minDist * minDist) {
-          const d = Math.sqrt(d2);
-          const push = (minDist - d) * 0.48;
-          const nx = dx / d;
-          const ny = dy / d;
-          pts[i].x -= nx * push;
-          pts[i].y -= ny * push;
-          pts[j].x += nx * push;
-          pts[j].y += ny * push;
-        }
-      }
-    }
+  while (pts.length < school.count && tries++ < 20000) {
+    const u = schoolRandom(school.seed, k) * 2 - 1;
+    const v = schoolRandom(school.seed + 17, k++) * 2 - 1;
+    const r2 = u * u + v * v;
+    if (r2 > 1) continue;
+    const f = Math.pow(Math.sqrt(r2), 0.35);
+    const x = u * f * L / 2;
+    const y = v * f * Hh / 2;
+    if (pts.some(p => (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) < minD * minD)) continue;
+    const heading = Math.sin(x / L * Math.PI * 0.9 + school.seed) * 4;
+    const angle = heading + (schoolRandom(school.seed + 73, k) - 0.5) * 4;
+    const scale = 0.92 + schoolRandom(school.seed + 41, k) * 0.16;
+    const r1 = schoolRandom(school.seed + 53, k);
+    const r2b = schoolRandom(school.seed + 97, k);
+    pts.push({ x, y, scale, angle, r1, r2: r2b });
   }
 
   const formation = pts.map(p =>
-    '<g opacity="' + p.opacity.toFixed(2) + '" transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) +
+    '<g transform="translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) +
     ') rotate(' + p.angle.toFixed(1) + ') scale(' + p.scale.toFixed(2) + ')">' +
-    '<use href="#schoolSprite' + schoolIndex + '"/></g>'
+    '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.4;0 .9;0 0" dur="' +
+    (2.4 + p.r1 * 1.4).toFixed(2) + 's" begin="-' + (p.r2 * 3).toFixed(2) +
+    's" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/>' +
+    '<use href="#schoolSprite' + schoolIndex + '"/></g></g>'
   );
   const shoal = formation.join('');
-  const left = -360;
-  const right = W + 360;
+  const left = -260;
+  const right = W + 260;
   const dur = school.seconds + 's';
   const begin = '-' + (school.seconds * school.start).toFixed(2) + 's';
   const restX = Math.round(left + (right - left) * (school.start / 0.5));
@@ -260,28 +263,28 @@ function renderSchool(school, schoolIndex) {
     dur + '" begin="' + begin + '" repeatCount="indefinite"/>' +
     '<animateTransform attributeName="transform" type="translate" values="' + left + ' 0;' +
     right + ' 0;' + right + ' 0" keyTimes="0;.5;1" dur="' + dur + '" begin="' + begin +
-    '" repeatCount="indefinite"/>' + '<g transform="scale(-1 1)">' + shoal + '</g></g>';
+    '" repeatCount="indefinite"/>' + '<g transform="scale(1 1)">' + shoal + '</g></g>';
   const inbound = '<g opacity="0" transform="translate(' + right + ' 0)">' +
     '<animate attributeName="opacity" values="0;1" keyTimes="0;.5" calcMode="discrete" dur="' +
     dur + '" begin="' + begin + '" repeatCount="indefinite"/>' +
     '<animateTransform attributeName="transform" type="translate" values="' + right + ' 0;' +
     right + ' 0;' + left + ' 0" keyTimes="0;.5;1" dur="' + dur + '" begin="' + begin +
-    '" repeatCount="indefinite"/>' + '<g transform="scale(1 1)">' + shoal + '</g></g>';
-  const depthFilter = school.depth === 'far' ? 'url(#waterTintFar)' : (school.depth === 'mid' ? 'url(#waterTintMid)' : 'url(#spriteShadow)');
+    '" repeatCount="indefinite"/>' + '<g transform="scale(-1 1)">' + shoal + '</g></g>';
+  const depthFilter = school.depth === 'far' ? 'url(#waterTintFar)' : (school.depth === 'mid' ? 'url(#waterTintMid)' : 'url(#waterTintNear)');
   return '<g transform="translate(0 ' + school.y + ')" filter="' + depthFilter + '"><title>' +
     school.label + ' · ' + school.count + ' small fish · shared sprite atlas</title>' + outbound + inbound + '</g>';
 }
 
 function renderFarSpecialCreatures() {
-  return '<g id="atlanticFarCreatures" opacity="0.68" filter="url(#waterTintFar)">' +
-    '<g transform="translate(766 96)"><animateTransform attributeName="transform" type="translate" values="0 0;-280 8;0 0" dur="22s" repeatCount="indefinite"/><use href="#sharkSprite"/><title>Distant shark gliding behind the palace</title></g>' +
+  return '<g id="atlanticFarCreatures" opacity="0.82" filter="url(#waterTintFar)">' +
+    '<g transform="translate(0 92)"><animateTransform attributeName="transform" type="translate" additive="sum" values="960 0;-90 6" dur="48s" repeatCount="indefinite"/><g transform="scale(-1 1)">' + animatedSpriteUse('sharkSprite', '1.1s') + '</g><title>Distant shark gliding behind the palace</title></g>' +
     '</g>';
 }
 
 function renderMidSpecialCreatures() {
-  return '<g id="atlanticLargeCreatures" opacity="0.86" filter="url(#waterTintMid)">' +
-    '<g transform="translate(238 58)"><animateTransform attributeName="transform" type="translate" values="-40 0;260 4;560 -2" dur="24s" repeatCount="indefinite"/><use href="#mantaSprite"/><title>Manta ray gliding over the Atlantis arch</title></g>' +
-    '<g transform="translate(590 62)"><animateTransform attributeName="transform" type="translate" values="0 0;28 -4;0 0" dur="18s" repeatCount="indefinite"/><use href="#turtleSprite"/><title>Sea turtle drifting above the ruins</title></g>' +
+  return '<g id="atlanticLargeCreatures" opacity="0.98" filter="url(#waterTintMid)">' +
+    '<g transform="translate(0 48)"><animateTransform attributeName="transform" type="translate" additive="sum" values="-90 0;980 -8" dur="40s" repeatCount="indefinite"/>' + animatedSpriteUse('mantaSprite', '1.35s') + '<title>Manta ray gliding over the Atlantis arch</title></g>' +
+    '<g transform="translate(0 150)"><animateTransform attributeName="transform" type="translate" additive="sum" values="980 0;-100 10" dur="64s" repeatCount="indefinite"/><g transform="scale(-1 1)">' + animatedSpriteUse('turtleSprite', '1.5s') + '</g><title>Sea turtle drifting above the ruins</title></g>' +
     '</g>';
 }
 
@@ -352,9 +355,14 @@ function atlantisBackdrop() {
 }
 
 function creatureSpriteDefs() {
-  return ROSTER.map((entry, index) => {
+  const seen = new Set();
+  return ROSTER.filter((entry) => {
+    if (seen.has(entry.key)) return false;
+    seen.add(entry.key);
+    return true;
+  }).map((entry) => {
     const h = spriteHeight(entry);
-    return '<image id="creatureSprite' + index + '" href="' + spriteUri(entry.key) +
+    return '<image id="creatureSprite_' + entry.key + '" href="' + spriteUri(entry.key) +
       '" x="' + (-entry.w / 2) + '" y="' + (-h / 2) + '" width="' + entry.w +
       '" height="' + h + '" preserveAspectRatio="xMidYMid meet"/>';
   }).join('');
@@ -371,12 +379,14 @@ function buildSvg(data) {
     '<filter id="waveBlur" x="-5%" y="-80%" width="110%" height="260%"><feGaussianBlur stdDeviation="2.0"/></filter>' +
     '<filter id="mossFilter" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.025 0.06" numOctaves="3" seed="7" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>' +
     '<filter id="spriteShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.4" flood-color="#061926" flood-opacity=".34"/></filter>' +
-    // Subtle desaturation (0.84) + water harmony for near main creatures
-    '<filter id="creatureBlend" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="saturate" values="0.84" result="s"/><feColorMatrix in="s" type="matrix" values="0.91 0 0 0 0.012  0 0.94 0 0 0.032  0 0 0.96 0 0.048  0 0 0 1 0"/></filter>' +
-    // Far water tint: 26% #1c6ea4 blend + subtle atmospheric blur
-    '<filter id="waterTintFar" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.4" result="b"/><feColorMatrix in="b" type="matrix" values="0.74 0 0 0 0.029  0 0.74 0 0 0.112  0 0 0.74 0 0.167  0 0 0 1 0"/></filter>' +
-    // Mid water tint: 14% #2a8bb8 blend + gentle desaturation
-    '<filter id="waterTintMid" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="saturate" values="0.80" result="s"/><feColorMatrix in="s" type="matrix" values="0.84 0 0 0 0.018  0 0.85 0 0 0.062  0 0 0.86 0 0.085  0 0 0 1 0"/></filter>' +
+    // Crisp vivid harmony for near main creatures (no pale washout)
+    '<filter id="creatureBlend" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="saturate" values="1.06" result="s"/><feColorMatrix in="s" type="matrix" values="0.96 0 0 0 0.008  0 0.96 0 0 0.019  0 0 0.96 0 0.022  0 0 0 1 0"/></filter>' +
+    // Near water tint: 4% #347D92 blend, vivid saturation
+    '<filter id="waterTintNear" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="saturate" values="1.05" result="s"/><feColorMatrix in="s" type="matrix" values="0.96 0 0 0 0.008  0 0.96 0 0 0.019  0 0 0.96 0 0.022  0 0 0 1 0"/></filter>' +
+    // Far water tint: 28% #347D92 blend + subtle atmospheric blur
+    '<filter id="waterTintFar" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="0.4" result="b"/><feColorMatrix in="b" type="saturate" values="0.85" result="s"/><feColorMatrix in="s" type="matrix" values="0.72 0 0 0 0.057  0 0.72 0 0 0.137  0 0 0.72 0 0.159  0 0 0 1 0"/></filter>' +
+    // Mid water tint: 12% #347D92 blend, keeps colors rich
+    '<filter id="waterTintMid" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix type="saturate" values="0.96" result="s"/><feColorMatrix in="s" type="matrix" values="0.88 0 0 0 0.024  0 0.88 0 0 0.059  0 0 0.88 0 0.068  0 0 0 1 0"/></filter>' +
     '<filter id="uiShadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".45"/></filter>' +
     '<image id="palaceBg4k" href="' + palaceLayerUri('bg') + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
     '<image id="palaceMid4k" href="' + palaceLayerUri('mid') + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
