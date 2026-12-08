@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlantis 3D Palace 4K Renderer</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #01182e; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false });
+if (!gl) {
+  document.body.innerHTML = '<h1>WebGL2 not available</h1>';
+  throw new Error('WebGL2 not available');
+}
+
+const W = window.innerWidth;
+const H = window.innerHeight;
+canvas.width = W;
+canvas.height = H;
+gl.viewport(0, 0, W, H);
+
+const vsSource = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const fsSource = `#version 300 es
+precision highp float;
+
+in vec2 vUv;
+out vec4 fragColor;
+uniform vec2 uRes;
+
+// --- Noise & Hashing ---
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float hash3(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+
+float noise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash3(i + vec3(0,0,0)), hash3(i + vec3(1,0,0)), f.x),
+        mix(hash3(i + vec3(0,1,0)), hash3(i + vec3(1,1,0)), f.x), f.y),
+    mix(mix(hash3(i + vec3(0,0,1)), hash3(i + vec3(1,0,1)), f.x),
+        mix(hash3(i + vec3(0,1,1)), hash3(i + vec3(1,1,1)), f.x), f.y),
+    f.z
+  );
+}
+
+float fbm(vec3 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = p * 2.03 + vec3(17.1, 31.7, 11.3);
+    a *= 0.5;
+  }
+  return v;
+}
+
+float causticPattern(vec2 uv) {
+  vec2 p = uv * 2.4;
+  float c = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec2 q = p + vec2(sin(p.y * 1.3 + float(i) * 1.7), cos(p.x * 1.3 - float(i) * 1.1)) * 0.45;
+    float d = abs(sin(q.x) + cos(q.y));
+    c += pow(clamp(1.0 - d * 0.65, 0.0, 1.0), 4.0);
+    p = mat2(0.8, -0.6, 0.6, 0.8) * p * 1.45;
+  }
+  return clamp(c * 0.45, 0.0, 1.5);
+}
+
+// --- SDF Primitives ---
+float sdBox(vec3 p, vec3 b) {
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float sdCylinder(vec3 p, float r, float h) {
+  vec2 d = abs(vec2(length(p.xz), p.y)) - vec2(r, h);
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0));
+}
+
+float sdFlutedColumn(vec3 p, float r, float h) {
+  float angle = atan(p.z, p.x);
+  float flutes = cos(angle * 12.0) * 0.032 * smoothstep(h - 0.35, h - 0.7, abs(p.y));
+  float col = sdCylinder(p, r + flutes, h);
+  // Base & capital rings
+  float base = sdBox(p - vec3(0.0, -h + 0.18, 0.0), vec3(r * 1.32, 0.22, r * 1.32)) - 0.04;
+  float cap1 = sdCylinder(p - vec3(0.0, h - 0.14, 0.0), r * 1.24, 0.16);
+  float cap2 = sdBox(p - vec3(0.0, h + 0.06, 0.0), vec3(r * 1.38, 0.14, r * 1.38)) - 0.03;
+  return min(col, min(base, min(cap1, cap2)));
+}
+
+float sdArchVoid(vec3 p, float w, float h, float depth) {
+  // Arch opening: box below + cylinder above
+  vec3 q = p;
+  float rect = sdBox(q - vec3(0.0, h * 0.5, 0.0), vec3(w, h * 0.5, depth));
+  vec3 c = q - vec3(0.0, h, 0.0);
+  float cyl = max(length(c.xy) - w, abs(c.z) - depth);
+  return min(rect, cyl);
+}
+
+float sdCapsule(vec3 p, vec3 a, vec3 b, float r) {
+  vec3 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h) - r;
+}
+
+float smin(float a, float b, float k) {
+  float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+  return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// --- Material IDs ---
+// 1.0 = sandy seabed
+// 2.0 = carved palace stone
+// 3.0 = glowing golden ornament / windows
+// 4.0 = reef rocks
+// 5.0 = purple/pink coral
+// 6.0 = red/orange coral
+// 7.0 = kelp
+
+vec2 opU(vec2 a, vec2 b) {
+  return (a.x < b.x) ? a : b;
+}
+
+// Sculpted 3D Six-Wing Angelic Guardian Crest above central arch
+vec2 sdAngelCrest(vec3 p) {
+  vec3 q = p - vec3(0.0, 4.45, 0.96);
+  // Central golden medallion + halo ring
+  float orb = length(q) - 0.26;
+  float halo = abs(length(q.xy) - 0.42) - 0.032;
+  halo = max(halo, abs(q.z) - 0.05);
+
+  // Mirror X for 6 symmetrical 3D swept wings
+  vec3 w = vec3(abs(q.x), q.y, q.z);
+  float w1 = sdCapsule(w, vec3(0.26, 0.10, 0.0), vec3(1.65, 0.72, -0.10), 0.11);
+  w1 = smin(w1, sdCapsule(w, vec3(0.42, 0.02, 0.0), vec3(1.30, 0.38, -0.06), 0.09), 0.14);
+  float w2 = sdCapsule(w, vec3(0.26, -0.04, 0.0), vec3(1.48, -0.16, -0.08), 0.10);
+  w2 = smin(w2, sdCapsule(w, vec3(0.40, -0.12, 0.0), vec3(1.15, -0.32, -0.04), 0.08), 0.12);
+  float w3 = sdCapsule(w, vec3(0.18, -0.18, 0.02), vec3(0.54, -0.84, -0.04), 0.09);
+
+  float wings = min(w1, min(w2, w3));
+  vec2 res = vec2(min(orb, halo), 3.0);
+  res = opU(res, vec2(wings, 2.2));
+  return res;
+}
+
+vec2 map(vec3 p) {
+  // 1. Undulating sandy seabed
+  float ripples = sin(p.x * 2.2 + sin(p.z * 1.4)) * 0.035 + sin(p.z * 3.8) * 0.02;
+  float sideRise = smoothstep(5.0, 13.0, abs(p.x)) * 0.95;
+  float sandY = -0.65 + sideRise + ripples + (noise(p * 0.35) - 0.5) * 0.32;
+  vec2 res = vec2(p.y - sandY, 1.0);
+
+  // 2. Central Palace Grand Archway (z = 0.0)
+  vec3 sp = vec3(abs(p.x), p.y, p.z);
+
+  // Main stepped stone facade block
+  float facade = sdBox(p - vec3(0.0, 2.7, -0.4), vec3(3.85, 3.4, 1.35)) - 0.08;
+  // Pediment gable roof above arch
+  vec3 gp = p - vec3(0.0, 6.0, -0.2);
+  float gable = max(abs(gp.z) - 1.5, max(gp.y + abs(gp.x) * 0.38 - 1.15, -gp.y - 0.35));
+  facade = min(facade, gable);
+
+  // 3 nested concentric recessed archways for deep 3D relief
+  float void1 = sdArchVoid(p - vec3(0.0, -0.7, 0.65), 2.55, 2.35, 0.65);
+  float void2 = sdArchVoid(p - vec3(0.0, -0.7, -0.15), 2.10, 2.05, 0.75);
+  float void3 = sdArchVoid(p - vec3(0.0, -0.7, -1.2), 1.68, 1.78, 1.60);
+  facade = max(facade, -void1);
+  facade = max(facade, -void2);
+  facade = max(facade, -void3);
+
+  // Golden inner arch trim ring
+  vec3 ar = p - vec3(0.0, 1.40, 0.55);
+  float goldTrim = max(abs(length(ar.xy) - 2.15) - 0.06, abs(ar.z) - 0.12);
+  goldTrim = max(goldTrim, -ar.y);
+
+  // Stepped stone plaza in front of the arch
+  float step1 = sdBox(p - vec3(0.0, -0.45, 1.4), vec3(4.6, 0.25, 1.6)) - 0.05;
+  float step2 = sdBox(p - vec3(0.0, -0.20, 0.8), vec3(3.6, 0.22, 1.0)) - 0.04;
+  float palace = min(facade, min(step1, step2));
+
+  // Flanking inner towers (x = +-4.8, z = 0.4)
+  vec3 tp = sp - vec3(4.85, 2.25, 0.35);
+  float tower = sdBox(tp, vec3(1.15, 3.05, 1.15)) - 0.08;
+  // Pointed roof cap on towers
+  float troof = max(abs(tp.z) - 1.25, max((tp.y - 3.05) + abs(tp.x) * 0.9 - 1.15, -(tp.y - 2.95)));
+  tower = min(tower, troof);
+  // Recessed glowing window in tower
+  float winVoid = sdArchVoid(tp - vec3(0.0, 0.55, 0.95), 0.36, 0.55, 0.45);
+  tower = max(tower, -winVoid);
+  float winGlow = sdArchVoid(tp - vec3(0.0, 0.55, 0.65), 0.30, 0.48, 0.12);
+
+  palace = min(palace, tower);
+
+  // Mid-outer fluted columns (x = +-7.1, z = 2.4)
+  float colMid = sdFlutedColumn(sp - vec3(7.15, 2.2, 2.4), 0.58, 3.15);
+  palace = min(palace, colMid);
+
+  // Giant foreground framing columns (x = +-10.4, z = 6.2)
+  float colFront = sdFlutedColumn(sp - vec3(10.35, 2.4, 6.2), 0.92, 3.9);
+  palace = min(palace, colFront);
+
+  // Distant submerged colonnade visible THROUGH the central arch (z = -5.5, -9.5)
+  float colBack1 = sdFlutedColumn(sp - vec3(2.45, 2.0, -5.2), 0.42, 3.0);
+  float colBack2 = sdFlutedColumn(sp - vec3(2.45, 2.0, -9.2), 0.42, 3.0);
+  palace = min(palace, min(colBack1, colBack2));
+
+  // Add subtle stone weathering + carved ashlar block joints
+  if (palace < 0.8) {
+    float blockY = abs(fract(p.y * 1.15) - 0.5);
+    float blockX = abs(fract(p.x * 0.55 + floor(p.y * 1.15) * 0.5) - 0.5);
+    float mortar = smoothstep(0.47, 0.50, max(blockY, blockX)) * 0.022;
+    palace += (fbm(p * 2.1) - 0.5) * 0.065 + mortar;
+  }
+
+  res = opU(res, vec2(palace, 2.0));
+  res = opU(res, vec2(min(goldTrim, winGlow), 3.0));
+  res = opU(res, sdAngelCrest(p));
+
+  // 3. Foreground Reef Rocks & Corals (left & right bottom corners)
+  vec3 rp1 = sp - vec3(7.4, -0.35, 8.6);
+  float rock1 = length(rp1 * vec3(0.58, 1.05, 0.85)) - 1.45;
+  if (rock1 < 0.8) rock1 += (fbm(p * 1.6) - 0.5) * 0.42;
+
+  vec3 rp2 = sp - vec3(5.3, -0.62, 9.8);
+  float rock2 = length(rp2 * vec3(0.72, 1.18, 0.9)) - 0.92;
+  if (rock2 < 0.6) rock2 += (fbm(p * 2.0) - 0.5) * 0.30;
+
+  res = opU(res, vec2(min(rock1, rock2), 4.0));
+
+  // Purple coral cluster
+  vec3 cp1 = sp - vec3(7.9, 0.48, 9.2);
+  float coral1 = length(cp1 * vec3(0.82, 0.72, 0.95)) - 0.68;
+  if (coral1 < 0.5) coral1 += sin(p.x * 11.0) * sin(p.y * 11.0) * 0.06;
+  res = opU(res, vec2(coral1, 5.0));
+
+  // Red/orange coral cluster
+  vec3 cp2 = sp - vec3(6.1, 0.05, 9.6);
+  float coral2 = length(cp2 * vec3(0.88, 0.78, 0.95)) - 0.52;
+  if (coral2 < 0.5) coral2 += cos(p.x * 13.0) * sin(p.y * 13.0) * 0.05;
+  res = opU(res, vec2(coral2, 6.0));
+
+  // Kelp fronds framing the far edges
+  vec3 kp = sp - vec3(9.2, 1.0, 9.4);
+  kp.x += sin(kp.y * 1.8) * 0.25;
+  float kelp = sdCapsule(kp, vec3(0.0, -1.8, 0.0), vec3(0.28, 2.35, 0.0), 0.16);
+  res = opU(res, vec2(kelp, 7.0));
+
+  return res;
+}
+
+vec3 calcNormal(vec3 p) {
+  vec2 e = vec2(0.0025, -0.0025);
+  return normalize(
+    e.xyy * map(p + e.xyy).x +
+    e.yyx * map(p + e.yyx).x +
+    e.yxy * map(p + e.yxy).x +
+    e.xxx * map(p + e.xxx).x
+  );
+}
+
+float calcAO(vec3 pos, vec3 nor) {
+  float occ = 0.0;
+  float sca = 1.0;
+  for (int i = 0; i < 5; i++) {
+    float h = 0.04 + 0.16 * float(i);
+    float d = map(pos + h * nor).x;
+    occ += (h - d) * sca;
+    sca *= 0.78;
+  }
+  return clamp(1.0 - 1.7 * occ, 0.0, 1.0);
+}
+
+float calcSoftShadow(vec3 ro, vec3 rd, float mint, float maxt) {
+  float res = 1.0;
+  float t = mint;
+  for (int i = 0; i < 28; i++) {
+    float h = map(ro + rd * t).x;
+    res = min(res, 7.5 * h / t);
+    t += clamp(h, 0.06, 0.45);
+    if (res < 0.005 || t > maxt) break;
+  }
+  return clamp(res, 0.0, 1.0);
+}
+
+void main() {
+  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+
+  // Panoramic 3D camera looking into the Atlantis sanctuary
+  vec3 ro = vec3(0.0, 2.55, 16.5);
+  vec3 ta = vec3(0.0, 2.25, 0.0);
+  vec3 ww = normalize(ta - ro);
+  vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+  vec3 vv = cross(uu, ww);
+  vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.48 * ww);
+
+  // Deep ocean gradient sky/water backdrop (rich cinematic contrast)
+  float surfGrad = clamp(rd.y * 1.55 + 0.42, 0.0, 1.0);
+  vec3 deepWater = vec3(0.004, 0.032, 0.088);
+  vec3 midWater  = vec3(0.015, 0.16, 0.27);
+  vec3 topWater  = vec3(0.09, 0.48, 0.64);
+  vec3 bgCol = mix(deepWater, midWater, smoothstep(0.0, 0.55, surfGrad));
+  bgCol = mix(bgCol, topWater, smoothstep(0.55, 1.0, surfGrad));
+
+  // Raymarch 3D scene
+  float t = 0.0;
+  float mat = -1.0;
+  float maxDist = 36.0;
+  for (int i = 0; i < 128; i++) {
+    vec3 p = ro + rd * t;
+    vec2 h = map(p);
+    if (h.x < 0.0025) {
+      mat = h.y;
+      break;
+    }
+    t += h.x * 0.85;
+    if (t > maxDist) break;
+  }
+
+  vec3 col = bgCol;
+  vec3 sunDir = normalize(vec3(0.16, 0.92, 0.36));
+
+  if (mat > 0.0) {
+    vec3 pos = ro + rd * t;
+    vec3 nor = calcNormal(pos);
+    float ao = calcAO(pos, nor);
+    float sh = calcSoftShadow(pos + nor * 0.02, sunDir, 0.08, 16.0);
+
+    // Base PBR albedo by material
+    vec3 albedo = vec3(0.35, 0.48, 0.52);
+    float specPow = 24.0;
+    float specAmt = 0.25;
+    vec3 emissive = vec3(0.0);
+
+    if (mat < 1.5) {
+      // Sandy seabed
+      float grain = fbm(pos * 4.5);
+      albedo = mix(vec3(0.58, 0.50, 0.34), vec3(0.76, 0.66, 0.45), grain);
+      specAmt = 0.08;
+    } else if (mat < 2.5) {
+      // Carved palace stone with underwater moss on upward faces
+      float stoneTex = fbm(pos * 2.2);
+      albedo = mix(vec3(0.18, 0.30, 0.35), vec3(0.46, 0.58, 0.57), stoneTex);
+      if (mat > 2.1) {
+        // Gilded guardian wings
+        albedo = mix(albedo, vec3(0.78, 0.68, 0.42), 0.55);
+        specPow = 48.0;
+        specAmt = 0.6;
+      }
+      // Sea moss / algae on top surfaces
+      float moss = smoothstep(0.42, 0.85, nor.y) * smoothstep(0.35, 0.72, fbm(pos * 1.4 + 5.0));
+      albedo = mix(albedo, vec3(0.11, 0.34, 0.25), moss * 0.65);
+    } else if (mat < 3.5) {
+      // Glowing amber/golden lanterns & crest
+      albedo = vec3(0.95, 0.78, 0.36);
+      emissive = vec3(1.15, 0.78, 0.26);
+    } else if (mat < 4.5) {
+      // Reef rocks
+      float rtex = fbm(pos * 2.6);
+      albedo = mix(vec3(0.09, 0.18, 0.24), vec3(0.24, 0.35, 0.38), rtex);
+    } else if (mat < 5.5) {
+      // Purple coral
+      albedo = mix(vec3(0.34, 0.14, 0.46), vec3(0.72, 0.38, 0.78), fbm(pos * 5.0));
+    } else if (mat < 6.5) {
+      // Crimson/orange coral
+      albedo = mix(vec3(0.62, 0.18, 0.26), vec3(0.95, 0.46, 0.38), fbm(pos * 5.0));
+    } else {
+      // Kelp
+      albedo = mix(vec3(0.06, 0.34, 0.22), vec3(0.26, 0.72, 0.44), clamp(pos.y * 0.35 + 0.4, 0.0, 1.0));
+    }
+
+    // Lighting
+    float diff = max(dot(nor, sunDir), 0.0) * sh;
+    vec3 halfVec = normalize(sunDir - rd);
+    float spec = pow(max(dot(nor, halfVec), 0.0), specPow) * specAmt * sh;
+
+    // Underwater caustics on upward surfaces
+    float caustics = causticPattern(pos.xz * 0.42 + pos.y * 0.12) * max(nor.y, 0.0) * (0.35 + 0.65 * sh);
+    float depthFade = exp(-max(0.0, 5.0 - pos.y) * 0.14);
+
+    // Warm point lights from flanking palace lanterns
+    vec3 lp1 = vec3(-4.85, 2.8, 1.2);
+    vec3 lp2 = vec3( 4.85, 2.8, 1.2);
+    vec3 lp3 = vec3( 0.0,  4.55, 1.3);
+    float d1 = length(pos - lp1);
+    float d2 = length(pos - lp2);
+    float d3 = length(pos - lp3);
+    vec3 warmLight = vec3(1.0, 0.72, 0.30) * (
+      max(dot(nor, normalize(lp1 - pos)), 0.0) / (1.0 + 0.35 * d1 * d1) +
+      max(dot(nor, normalize(lp2 - pos)), 0.0) / (1.0 + 0.35 * d2 * d2) +
+      max(dot(nor, normalize(lp3 - pos)), 0.0) * 0.85 / (1.0 + 0.28 * d3 * d3)
+    );
+
+    vec3 ambient = mix(vec3(0.03, 0.12, 0.20), vec3(0.14, 0.42, 0.52), nor.y * 0.5 + 0.5) * ao;
+    vec3 sunCol = vec3(0.55, 0.92, 0.98);
+
+    col = albedo * (ambient + sunCol * diff * 1.15 + warmLight * 1.45);
+    col += sunCol * spec;
+    col += vec3(0.35, 0.88, 0.94) * caustics * depthFade * 0.48 * albedo;
+    col += emissive;
+
+    // Beer-Lambert underwater atmospheric perspective (true 3D depth)
+    float fogAmt = 1.0 - exp(-0.0014 * t * t - 0.032 * t);
+    vec3 fogCol = mix(deepWater, midWater, clamp((pos.y + 1.0) * 0.13, 0.0, 1.0));
+    col = mix(col, fogCol, clamp(fogAmt, 0.0, 0.92));
+  }
+
+  // Volumetric God-Rays piercing through the water
+  float godRay = 0.0;
+  float marchLimit = min(t > 0.0 ? t : maxDist, 26.0);
+  for (int i = 0; i < 16; i++) {
+    float rt = (float(i) + 0.5) * (marchLimit / 16.0);
+    vec3 rp = ro + rd * rt;
+    float beam = sin(rp.x * 0.52 - rp.y * 0.26 + 0.7) * 0.5 + 0.5;
+    beam = pow(beam, 5.0) * smoothstep(-1.0, 6.0, rp.y);
+    float rayMask = smoothstep(2.0, 15.0, rt) * exp(-rt * 0.075);
+    godRay += beam * rayMask * 0.085;
+  }
+  col += vec3(0.32, 0.86, 0.96) * godRay;
+
+  // ACES Filmic Tone Mapping
+  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+
+  // Subtle underwater vignette
+  vec2 q = vUv * 2.0 - 1.0;
+  col *= 1.0 - 0.18 * dot(q * vec2(0.75, 0.95), q * vec2(0.75, 0.95));
+
+  fragColor = vec4(col, 1.0);
+}
+`;
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(s));
+  }
+  return s;
+}
+
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'aPos');
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+gl.uniform2f(gl.getUniformLocation(prog, 'uRes'), W, H);
+gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+</script>
+</body>
+</html>

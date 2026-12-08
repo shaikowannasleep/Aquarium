@@ -69,6 +69,16 @@ function spriteUri(key) {
   return 'data:image/png;base64,' + fs.readFileSync(source).toString('base64');
 }
 
+function palaceBackdropUri() {
+  const candidates = [
+    path.join(__dirname, '../docs/assets/palace-3d-4k.jpg'),
+    path.join(__dirname, '../apps/aquarium/docs/assets/palace-3d-4k.jpg')
+  ];
+  const source = candidates.find(p => fs.existsSync(p));
+  if (!source) throw new Error('Missing 4K 3D palace backdrop: palace-3d-4k.jpg');
+  return 'data:image/jpeg;base64,' + fs.readFileSync(source).toString('base64');
+}
+
 function spriteHeight(entry) {
   const meta = SPRITE_META[entry.key];
   return Math.round(entry.w * meta[1] / meta[0]);
@@ -192,7 +202,8 @@ function renderSchool(school, schoolIndex) {
     '<animateTransform attributeName="transform" type="translate" values="' + right + ' 0;' +
     right + ' 0;' + left + ' 0" keyTimes="0;.5;1" dur="' + dur + '" begin="' + begin +
     '" repeatCount="indefinite"/>' + '<g transform="scale(1 1)">' + shoal + '</g></g>';
-  return '<g transform="translate(0 ' + school.y + ')" filter="url(#spriteShadow)"><title>' +
+  const depthOpacity = school.depth === 'far' ? '0.68' : (school.depth === 'mid' ? '0.88' : '1');
+  return '<g transform="translate(0 ' + school.y + ')" opacity="' + depthOpacity + '" filter="url(#spriteShadow)"><title>' +
     school.label + ' · ' + school.count + ' small fish · shared sprite atlas</title>' + outbound + inbound + '</g>';
 }
 
@@ -283,31 +294,27 @@ function buildSvg(data) {
   const body = [];
   body.push('<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(data.name) + ' directed aquarium">');
   body.push('<defs>' +
-    '<radialGradient id="water" cx="50%" cy="0%" r="110%"><stop offset="0" stop-color="#2aaed0"/><stop offset=".30" stop-color="#08718f"/><stop offset=".75" stop-color="#043958"/><stop offset="1" stop-color="#01213f"/></radialGradient>' +
-    '<linearGradient id="sand" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e7c47b"/><stop offset="1" stop-color="#9c7044"/></linearGradient>' +
-    '<linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7293a7"/><stop offset="1" stop-color="#1d435a"/></linearGradient>' +
-    '<linearGradient id="kelp" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#0b6c54"/><stop offset=".5" stop-color="#19b477"/><stop offset="1" stop-color="#77e69e"/></linearGradient>' +
-    '<linearGradient id="coralPink" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#b53b68"/><stop offset="1" stop-color="#ff9aba"/></linearGradient>' +
-    '<linearGradient id="coralOrange" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#ba4932"/><stop offset="1" stop-color="#ffbd76"/></linearGradient>' +
-    '<linearGradient id="coralPurple" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#4a236f"/><stop offset="1" stop-color="#c07bd2"/></linearGradient>' +
-    '<linearGradient id="coralRed" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#922e51"/><stop offset="1" stop-color="#f07a74"/></linearGradient>' +
-    '<linearGradient id="columnStone" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#071c31"/><stop offset=".42" stop-color="#183d53"/><stop offset=".78" stop-color="#315d68"/><stop offset="1" stop-color="#071b2c"/></linearGradient>' +
-    '<filter id="stoneShadow" x="-30%" y="-20%" width="160%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#020d19" flood-opacity=".8"/></filter>' +
-    '<filter id="spriteShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="1.4" flood-color="#011426" flood-opacity=".5"/></filter>' +
+    '<linearGradient id="godRayGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4f7ff" stop-opacity=".24"/><stop offset=".65" stop-color="#6ce2f0" stop-opacity=".07"/><stop offset="1" stop-color="#043958" stop-opacity="0"/></linearGradient>' +
+    '<radialGradient id="depthVignette" cx="50%" cy="46%" r="68%"><stop offset=".55" stop-color="#011426" stop-opacity="0"/><stop offset="1" stop-color="#011020" stop-opacity=".42"/></radialGradient>' +
+    '<filter id="spriteShadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2.5" stdDeviation="1.6" flood-color="#011426" flood-opacity=".55"/></filter>' +
     '<filter id="uiShadow"><feDropShadow dx="0" dy="2" stdDeviation="2" flood-opacity=".45"/></filter>' +
+    '<image id="palace3dBackdrop" href="' + palaceBackdropUri() + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="xMidYMid slice"/>' +
     creatureSpriteDefs() + schoolSpriteDefs() + '</defs>');
-  body.push('<rect width="880" height="360" fill="url(#water)"/>');
-  body.push('<path d="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14" fill="none" stroke="#d5fbff" stroke-width="2.5" opacity=".55"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 23 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14"/></path>');
-  body.push('<path d="M75 0 L145 0 L245 290 L-30 290Z M344 0 L404 0 L489 290 L286 290Z M671 0 L735 0 L805 290 L583 290Z" fill="#c4f4ff" opacity=".045"/>');
-  body.push('<g fill="none" stroke="#bff5ef" opacity=".16"><path d="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"><animate attributeName="d" dur="11s" repeatCount="indefinite" values="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42;M0 42 Q110 57 220 42 T440 42 T660 42 T880 42;M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"/></path><path d="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70;M0 70 Q110 85 220 70 T440 70 T660 70 T880 70;M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"/></path></g>');
-  body.push(atlantisBackdrop());
-  body.push(angelPalace());
-  body.push(seaLifeFrame());
-  body.push(bubbleField());
-  body.push('<g fill="none" stroke="#d5f8ff" opacity=".45"><circle cx="305" cy="132" r="4"/><circle cx="316" cy="118" r="7"/><circle cx="325" cy="98" r="3"/><circle cx="548" cy="227" r="4"/><circle cx="561" cy="211" r="7"/><circle cx="573" cy="193" r="3"/></g>');
-  SCHOOLS.forEach((school, index) => body.push(renderSchool(school, index)));
+  // Layer 0: 4K 3D-rendered Atlantis six-wing angelic palace & reef backdrop
+  body.push('<use href="#palace3dBackdrop"/>');
+  // Layer 1: Animated water surface, caustics & breathing volumetric god-rays
+  body.push('<path d="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14" fill="none" stroke="#d5fbff" stroke-width="2.5" opacity=".52"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 23 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14;M0 14 Q55 5 110 14 T220 14 T330 14 T440 14 T550 14 T660 14 T770 14 T880 14"/></path>');
+  body.push('<g fill="url(#godRayGrad)"><path d="M75 0 L155 0 L255 310 L-20 310Z M340 0 L414 0 L496 310 L282 310Z M665 0 L745 0 L820 310 L578 310Z"><animate attributeName="opacity" values=".55;.95;.55" dur="10s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".42 0 .58 1;.42 0 .58 1"/></path></g>');
+  body.push('<g fill="none" stroke="#bff5ef" opacity=".18"><path d="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"><animate attributeName="d" dur="11s" repeatCount="indefinite" values="M0 42 Q110 27 220 42 T440 42 T660 42 T880 42;M0 42 Q110 57 220 42 T440 42 T660 42 T880 42;M0 42 Q110 27 220 42 T440 42 T660 42 T880 42"/></path><path d="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"><animate attributeName="d" dur="14s" repeatCount="indefinite" values="M0 70 Q110 55 220 70 T440 70 T660 70 T880 70;M0 70 Q110 85 220 70 T440 70 T660 70 T880 70;M0 70 Q110 55 220 70 T440 70 T660 70 T880 70"/></path></g>');
+  // Layer 2-4: Depth-layered schools, large creatures, bubbles & reef inhabitants
+  body.push(renderSchool(SCHOOLS[0], 0));
   body.push(renderSpecialCreatures());
+  body.push(renderSchool(SCHOOLS[1], 1));
+  body.push(bubbleField());
+  body.push(renderSchool(SCHOOLS[2], 2));
   ROSTER.forEach((entry, index) => body.push(renderCreature(entry, data, index)));
+  // Subtle underwater depth vignette
+  body.push('<rect width="880" height="360" fill="url(#depthVignette)" pointer-events="none"/>');
   body.push('<g transform="translate(16 16)" filter="url(#uiShadow)"><rect width="172" height="42" rx="10" fill="#06233b" fill-opacity=".86" stroke="#6ed8f4" stroke-opacity=".5"/><text x="13" y="16" fill="#d9f7ff" font-family="ui-sans-serif,Arial" font-size="10" font-weight="700">AQUARIUM HAPPINESS</text><rect x="13" y="23" width="145" height="10" rx="5" fill="#123b56"/><rect x="13" y="23" width="113" height="10" rx="5" fill="#46dc87"><animate attributeName="width" values="113;113;121;121;113" keyTimes="0;.625;.65;.72;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></rect><text x="162" y="32" text-anchor="end" fill="#fff" font-family="ui-monospace,monospace" font-size="9">78%</text></g>');
   body.push('<g transform="translate(283 211)" opacity="0"><circle r="4" fill="#ffd45e"/><path d="M-7 0 L-13 -4 M-7 0 L-13 4" stroke="#ffd45e" stroke-width="1.7" stroke-linecap="round"/><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.375;.39;.625;.63;1" dur="8s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="283 211;283 211;283 263;283 263;283 211" keyTimes="0;.375;.5;.625;.63;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></g><g transform="translate(283 246)" opacity="0"><text text-anchor="middle" font-family="ui-sans-serif,Arial" font-size="14" fill="#ff4d62">❤<animate attributeName="font-size" values="14;14;26;22;22" keyTimes="0;.625;.64;.70;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></text><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.625;.64;.70;.72;1" dur="8s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="283 246;283 246;283 218;283 218;283 246" keyTimes="0;.625;.64;.70;.72;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".42 0 .58 1;.42 0 .58 1;.42 0 .58 1;.42 0 .58 1"/></g>');
   body.push('</svg>');
