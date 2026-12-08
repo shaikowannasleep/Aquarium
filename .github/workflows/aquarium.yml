@@ -8,8 +8,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/**'
-      - 'tools/**'
+      - 'apps/aquarium/src/**'
+      - 'apps/aquarium/tools/**'
       - '.github/workflows/aquarium.yml'
 
 permissions:
@@ -26,9 +26,11 @@ jobs:
           node-version: '24'
 
       - name: Verify the engine still behaves
+        working-directory: apps/aquarium
         run: node test/headless.js
 
       - name: Bake the aquarium
+        working-directory: apps/aquarium
         env:
           # the default token only needs public read; it is injected by
           # Actions and never stored in the repository
@@ -40,7 +42,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/aquarium.svg
+          git add docs/aquarium.svg apps/aquarium/docs/aquarium.svg docs/apps/aquarium/aquarium.svg
           if git diff --staged --quiet; then
             echo "no change"
           else

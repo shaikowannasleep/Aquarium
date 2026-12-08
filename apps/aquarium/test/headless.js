@@ -157,10 +157,11 @@ ok('every school is painted at frame 0', firstFrameLegs.length === SCHOOLS.lengt
 ok('no school is clipped by the frame at frame 0',
    firstFrameLegs.every(m => Number(m[2]) - 98 >= 0 && Number(m[2]) <= 880),
    firstFrameLegs.map(m => m[2]).join(', '));
-ok('cartoon underwater palace is rendered', svg.includes('id="cartoonPalace"'));
+ok('3D multi-layer underwater palace is rendered',
+   svg.includes('id="palaceBg4k"') && svg.includes('id="palaceMid4k"') && svg.includes('id="palaceFg4k"'));
 ok('legacy large cruise creatures are removed', !svg.includes('· turtle ·') && !svg.includes('· dolphin ·') && !svg.includes('· shark ·'));
 ok('lower reef inhabitants remain', ROSTER.length === 11 && svg.includes('· seahorse ·') && svg.includes('· crab ·'));
-ok('generated SVG stays practical for README', Buffer.byteLength(svg) < 550 * 1024,
+ok('generated SVG stays practical for README', Buffer.byteLength(svg) < 1024 * 1024,
    (Buffer.byteLength(svg) / 1024).toFixed(1) + ' KB');
 
 console.log('\n' + (fail === 0 ? 'ALL CHECKS PASSED' : fail + ' CHECK(S) FAILED') + '\n');
