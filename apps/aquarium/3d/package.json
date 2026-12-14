@@ -1,0 +1,12 @@
+{
+  "name": "aquarium-3d",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "integrate": "node integrate.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "three": "0.160.0"
+  }
+}

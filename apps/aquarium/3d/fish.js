@@ -141,7 +141,7 @@ export function school(scene,profile){
     }
   }
   update(0,0);
-  return {groups,update,total,get order(){return order;},identify(hit){
+  return {groups,update,total,infoOf(hit){return hit.object.userData[hit.instanceId].info;},get order(){return order;},identify(hit){
     const f=hit.object.userData[hit.instanceId];
     const info=f.info;
     return species[f.type][0]+(info?'  ·  '+info.name+'  ·  '+info.lang+'  ·  ★ '+info.stars:'');

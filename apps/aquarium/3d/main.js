@@ -75,7 +75,7 @@ const plantPoint=new T.Vector3();
 const pickedPoint=new T.Vector3();
 let onFish=false;
 const tip=select('tip');
-let active=false,lastMove=-1000,lastPick=-1000;
+let lastHit=null,downX=0,downY=0,active=false,lastMove=-1000,lastPick=-1000;
 function move(event){
   cursor.set(2*event.clientX/innerWidth-1,1-2*event.clientY/innerHeight);
   active=true;
@@ -89,10 +89,32 @@ function leave(){
   onFish=false;
 }
 canvas.addEventListener('pointermove',move);
-canvas.addEventListener('pointerdown',move);
+canvas.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;move(e);});
 canvas.addEventListener('pointerleave',leave);
 canvas.addEventListener('pointercancel',leave);
 canvas.addEventListener('pointerup',e=>{if(e.pointerType==='touch')leave();});
+const panel=select('panel'),DAY=864e5;
+function fmt(ms){const d=Math.round(ms/DAY),y=Math.floor(d/365),m=Math.floor(d%365/30);return y?y+' năm '+m+' tháng':d>=30?m+' tháng':d+' ngày';}
+function openPanel(info,x,y){
+  const t0=Date.parse(info.created)||0,t1=Date.parse(info.pushed)||Date.now(),span=Math.max(0,t1-t0);
+  const oldest=Math.min(...profile.fish.map(f=>Date.parse(f.created)||Date.now()));
+  const total=Math.max(1,Date.now()-oldest);
+  select('p-name').textContent=profile.user+'/'+info.name;
+  select('p-commits').textContent=info.commits;
+  select('p-issues').textContent=info.issues??0;
+  select('p-time').textContent=t0?fmt(span):'—';
+  select('p-bar').style.cssText='left:'+(t0?(t0-oldest)/total*100:0)+'%;width:'+Math.max(2,span/total*100)+'%';
+  select('p-star').href='https://github.com/'+encodeURIComponent(profile.user)+'/'+encodeURIComponent(info.name);
+  panel.hidden=false;
+  panel.style.left=Math.max(8,Math.min(innerWidth-getComputedStyle(panel).width.slice(0,-2)-8,x+16))+'px';
+  panel.style.top=Math.max(8,Math.min(innerHeight-250,y-60))+'px';
+}
+canvas.addEventListener('click',e=>{
+  if(Math.hypot(e.clientX-downX,e.clientY-downY)>5)return;
+  const info=lastHit&&shoal.infoOf(lastHit);
+  if(info)openPanel(info,e.clientX,e.clientY);else panel.hidden=true;
+});
+select('p-close').onclick=()=>panel.hidden=true;
 function interact(now,dt){
   if(active){
     ray.setFromCamera(cursor,camera);
@@ -106,7 +128,7 @@ function interact(now,dt){
     if(now-lastPick>90){
       lastPick=now;
       const hit=ray.intersectObjects(shoal.groups,false)[0];
-      onFish=!!hit;
+      onFish=!!hit;lastHit=hit;
       tip.hidden=!hit;
       if(hit){
         tip.textContent=shoal.identify(hit);

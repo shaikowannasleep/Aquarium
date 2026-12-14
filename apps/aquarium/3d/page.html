@@ -36,6 +36,13 @@ details div{position:absolute;left:0;bottom:100%;margin-bottom:12px}
 @keyframes hide{to{opacity:0}}
 @media(max-width:950px){#hint{bottom:22%;background:#03243e77;padding:9px 14px;border-radius:20px}}
 @media(max-width:580px){nav{gap:6px}button{width:36px;height:36px}.brand{font-size:17px;gap:6px}.wave svg{display:none}h1{font-size:clamp(21px,5.8vw,29px)}small,summary{font-size:10px}.wave{text-align:right}footer{bottom:max(22px,env(safe-area-inset-bottom))}}
+#panel{position:fixed;width:250px;padding:14px 16px;border-radius:14px;border:1px solid #adf8ff40;background:#031d32e6;backdrop-filter:blur(12px);font-size:12px;color:#d2ecf4;z-index:5}
+#panel h2{margin:0 20px 10px 0;font-size:15px;overflow-wrap:anywhere}
+#panel .r{display:flex;gap:8px;margin-bottom:10px}#panel .r div{flex:1;background:#ffffff14;border-radius:9px;padding:7px 9px;text-transform:uppercase;font-size:10px}
+#panel .r b{display:block;font-size:18px;text-transform:none}
+#p-track{position:relative;height:8px;border-radius:4px;background:#ffffff1f;margin:5px 0 12px}#p-bar{position:absolute;top:0;bottom:0;border-radius:4px;background:#ffd45a}
+#p-star{display:block;text-align:center;padding:8px;border-radius:9px;background:#ffd45a;color:#1b1400;font-weight:700;text-decoration:none}
+#p-close{position:absolute;right:6px;top:6px;width:26px;height:26px}
 </style>
 <canvas id="cv" aria-label="Interactive 3D aquarium"></canvas>
 <header>
@@ -50,7 +57,7 @@ details div{position:absolute;left:0;bottom:100%;margin-bottom:12px}
 <div class="wave"><svg viewBox="0 0 32 32"><path d="M3 10l6 5Q20 4 30 16 20 28 9 17l-6 5zM19 10l-6-3v5m11 3h.5"/></svg><div><small>Next encounter</small><span id="timer"></span></div></div>
 </footer>
 <div id="hint">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</div>
-<div id="tip" hidden></div><div id="loading">Entering the reef…</div>
+<div id="tip" hidden></div><div id="panel" hidden><button id="p-close" aria-label="Đóng">✕</button><h2 id="p-name"></h2><div class="r"><div><b id="p-commits"></b>Commits</div><div><b id="p-issues"></b>Issues mở</div></div>Thời gian làm: <b id="p-time"></b><div id="p-track"><i id="p-bar"></i></div><a id="p-star" target="_blank" rel="noopener">★ Star trên GitHub</a></div><div id="loading">Entering the reef…</div>
 <script type="application/json" id="profile">PROFILE_DATA</script>
 <script>APP_CODE</script>
 </html>

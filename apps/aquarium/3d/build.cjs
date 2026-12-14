@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const esbuild = require('esbuild');
-const root = path.resolve(__dirname, '../..');
+const root = path.resolve(__dirname, '../../..');
 const app = path.join(root, 'apps/aquarium');
 const read = name => fs.readFileSync(name, 'utf8');
 const oldPage = read(path.join(app,'docs/index.html'));
