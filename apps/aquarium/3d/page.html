@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunken Sanctuary · Aquarium</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#03213a;color:white;font:14px system-ui,sans-serif;--edge:clamp(18px,3.2vw,60px)}
+canvas,body:after{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+canvas:active{cursor:grabbing}
+body:after{content:"";pointer-events:none;background:linear-gradient(#01142b55,transparent 18%,transparent 68%,#000e21b8);z-index:1}
+header,footer,#hint,#tip,#loading{position:fixed;z-index:2;text-shadow:0 1px 10px #00122880}
+header,footer{left:var(--edge);right:var(--edge);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+header{top:max(24px,env(safe-area-inset-top))}
+footer{bottom:max(28px,env(safe-area-inset-bottom));align-items:flex-end}
+nav,.brand,.wave,#hint{display:flex;align-items:center;gap:10px}
+.brand{font-size:20px;letter-spacing:-.7px;font-weight:600}
+svg{height:20px;width:20px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:35px;height:35px;color:#91fff2;stroke-width:2}
+button,a,details{pointer-events:auto;cursor:pointer;color:inherit}
+button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid #d8ffff45;background:#03182c5c;backdrop-filter:blur(14px)}
+button:hover,button:focus-visible{background:#397785ad}
+[hidden],.paused .pause,button:not(.paused) .play{display:none}
+h1{font:normal clamp(29px,3.3vw,60px)/1.12 Georgia,serif;letter-spacing:-.04em;margin:0 0 9px}
+small,summary,#hint{font-size:12px;color:#d2ecf4}
+.wave{gap:12px}
+.wave svg{width:30px;height:30px;color:#86f5ec}
+#timer{font-variant-numeric:tabular-nums;font-size:19px;display:block;text-transform:capitalize}
+summary{list-style:none;width:fit-content}
+summary:hover{text-decoration:underline}
+details div,#tip{border:1px solid #adf8ff40;background:#031d32dc;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.7;backdrop-filter:blur(12px)}
+details div{position:absolute;left:0;bottom:100%;margin-bottom:12px}
+#hint{left:50%;bottom:30px;transform:translateX(-50%);white-space:nowrap;pointer-events:none;animation:hide 1s 8s both}
+#tip{pointer-events:none;max-width:min(275px,95vw);overflow-wrap:anywhere}
+#loading{top:50%;left:50%;transform:translate(-50%,-50%)}
+@keyframes hide{to{opacity:0}}
+@media(max-width:950px){#hint{bottom:22%;background:#03243e77;padding:9px 14px;border-radius:20px}}
+@media(max-width:580px){nav{gap:6px}button{width:36px;height:36px}.brand{font-size:17px;gap:6px}.wave svg{display:none}h1{font-size:clamp(21px,5.8vw,29px)}small,summary{font-size:10px}.wave{text-align:right}footer{bottom:max(22px,env(safe-area-inset-bottom))}}
+</style>
+<canvas id="cv" aria-label="Interactive 3D aquarium"></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32"><path d="M2 13Q8 4 16 11T30 9M2 19Q8 10 16 17T30 15M4 24Q9 17 16 23T28 22"/></svg>Aquarium</div>
+<nav>
+<button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="pause" d="M9 5v14M15 5v14" stroke-width="3"/><path class="play" d="M7 4l12 8-12 8z"/></svg></button>
+<button id="reset" aria-label="Reset camera"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.1 7M4 4v6h6"/></svg></button>
+<button id="screen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</nav></header>
+<footer>
+<section><h1>Sunken Sanctuary</h1><details><summary>Reef data &nbsp; ⓘ</summary><div><a id="account"></a><br><span id="stats"></span><br><span id="metrics"></span></div></details></section>
+<div class="wave"><svg viewBox="0 0 32 32"><path d="M3 10l6 5Q20 4 30 16 20 28 9 17l-6 5zM19 10l-6-3v5m11 3h.5"/></svg><div><small>Next encounter</small><span id="timer"></span></div></div>
+</footer>
+<div id="hint">Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</div>
+<div id="tip" hidden></div><div id="loading">Entering the reef…</div>
+<script type="application/json" id="profile">PROFILE_DATA</script>
+<script>APP_CODE</script>
+</html>
