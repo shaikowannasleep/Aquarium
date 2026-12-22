@@ -32,83 +32,81 @@
     <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path class="solid" d="M12 4a8 8 0 0 1 0 16z"/></symbol>
   </svg>
 
-  <header class="top">
-    <a class="brand" href="../../">
-      <img src="assets/avatar.png" alt="" width="36" height="36">
-      <span><b>DinDun</b> <span id="count"></span></span>
-    </a>
-    <nav>
-      <a class="plain" href="../../"><svg><use href="#i-back"/></svg>Portfolio</a>
-      <button class="plain" id="theme" type="button" aria-label="Switch between light and dark"><svg><use href="#i-theme"/></svg></button>
-    </nav>
+  <header class="mobile-top">
+    <a class="brand" href="../../"><img src="assets/avatar.png" alt="" width="36" height="36"><b>DinDun</b></a>
+    <a class="plain" href="../../"><svg><use href="#i-back"/></svg>Portfolio</a>
   </header>
 
-  <main class="desk">
-    <section class="info" aria-label="Playable ads">
-      <div class="selected">
+  <main id="app" data-mode="play">
+    <!-- One colour strip per game is added here; #now opens in place of the selected one -->
+    <section id="now" class="now" aria-label="Selected ad">
+      <nav class="links">
+        <a class="brand" href="../../"><img src="assets/avatar.png" alt="" width="36" height="36"><b>DinDun</b></a>
+        <a class="plain" href="../../"><svg><use href="#i-back"/></svg>Portfolio</a>
+        <button class="plain" id="theme" type="button" aria-label="Switch between light and dark"><svg><use href="#i-theme"/></svg></button>
+      </nav>
+
+      <div id="stage" class="stage">
+        <div class="play-bar">
+          <button type="button" id="exitFull" aria-label="Close player"><svg><use href="#i-back"/></svg></button>
+          <b id="barTitle"></b>
+          <button type="button" id="barRestart" aria-label="Restart"><svg><use href="#i-restart"/></svg></button>
+          <button type="button" id="barMute" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+        </div>
+        <div id="deck" class="deck"></div>
+      </div>
+
+      <div class="head">
         <h1 id="title"></h1>
         <p id="blurb"></p>
         <p id="note" class="note" hidden></p>
         <div id="versions" class="chips" role="group" aria-label="Version" hidden></div>
       </div>
-      <div class="gallery-intro">
-        <h2>Tap one to play</h2>
-        <p>Ads run full screen on this device. Open this page on a computer to test them on eight phones and tablets.</p>
-      </div>
-      <div id="finder" class="finder" hidden>
-        <label for="search">Find a build</label>
-        <input id="search" type="search" autocomplete="off">
-        <div id="tabs" class="chips" role="group" aria-label="Category"></div>
-      </div>
-      <ul id="games" class="games"></ul>
-      <p id="noGames" hidden>No build matches that search.</p>
 
-      <dl class="checks" aria-label="Live checks">
-        <div>
-          <dt>Frame rate</dt><dd id="fpsValue">…</dd>
-          <svg class="fps" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6h100"/><polyline id="fpsLine"/></svg>
+      <button type="button" id="closeTest" class="close-test"><svg><use href="#i-back"/></svg><span>All ads</span></button>
+
+      <div class="controls" role="toolbar" aria-label="Playback">
+        <button type="button" id="restart" title="Restart (R)"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
+        <button type="button" id="rotate" title="Rotate (O)"><svg><use href="#i-rotate"/></svg><span>Rotate</span></button>
+        <button type="button" id="mute" title="Sound (M)"><svg><use href="#i-sound"/></svg><span id="muteText">Sound</span></button>
+        <button type="button" id="full" title="Fill the window (F)"><svg><use href="#i-full"/></svg><span>Fill</span></button>
+        <div class="zoom">
+          <button type="button" id="zoomOut" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+          <button type="button" id="zoomValue" title="Fit to window">100%</button>
+          <button type="button" id="zoomIn" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
         </div>
-        <div><dt>File size</dt><dd id="sizeValue">…</dd><span class="meter"><i id="sizeBar"></i></span></div>
-        <div><dt>Ready in</dt><dd id="loadValue">…</dd></div>
-        <div><dt>Install taps</dt><dd><a id="tapLink" target="_blank" rel="noopener" hidden></a><span id="tapValue">0</span></dd></div>
-      </dl>
-    </section>
-
-    <section id="stage" class="stage" aria-label="Device preview">
-      <div class="play-bar">
-        <button type="button" id="exitFull" aria-label="Close player"><svg><use href="#i-back"/></svg></button>
-        <b id="barTitle"></b>
-        <button type="button" id="barRestart" aria-label="Restart"><svg><use href="#i-restart"/></svg></button>
-        <button type="button" id="barMute" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
       </div>
-      <div id="deck" class="deck"></div>
-    </section>
 
-    <div class="tools" role="toolbar" aria-label="Playback" aria-orientation="vertical">
-      <button type="button" id="restart" title="Restart (R)"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
-      <button type="button" id="rotate" title="Rotate (O)"><svg><use href="#i-rotate"/></svg><span>Rotate</span></button>
-      <button type="button" id="mute" title="Sound (M)"><svg><use href="#i-sound"/></svg><span id="muteText">Sound</span></button>
-      <button type="button" id="full" title="Fill the window (F)"><svg><use href="#i-full"/></svg><span>Fill</span></button>
-      <div class="zoom">
-        <button type="button" id="zoomIn" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button>
-        <button type="button" id="zoomValue" title="Fit to window">100%</button>
-        <button type="button" id="zoomOut" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button>
+      <button type="button" id="openTest" class="open-test" title="Test (T)">
+        <svg><use href="#i-compare"/></svg>
+        <span><b>Test on other devices</b><span>Now on <span id="onDevice"></span></span></span>
+      </button>
+
+      <div class="side">
+        <dl class="checks" aria-label="Live checks">
+          <div><dd id="fpsValue">…</dd><dt>Frame rate</dt>
+            <svg class="fps" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6h100"/><polyline id="fpsLine"/></svg></div>
+          <div><dd id="sizeValue">…</dd><dt id="sizeLabel">File size</dt><span class="meter"><i id="sizeBar"></i></span></div>
+          <div><dd id="loadValue">…</dd><dt>Ready in</dt></div>
+          <div><dd id="tapValue">0</dd><dt>Install taps <a id="tapLink" target="_blank" rel="noopener" hidden></a></dt></div>
+        </dl>
+        <p class="credit">Built by <a href="https://github.com/shaikowannasleep" target="_blank" rel="noopener">Văn Đình Dũng</a>. Previewer idea from <a href="https://playable.minhtq.dev/" target="_blank" rel="noopener">playable.minhtq.dev</a>.</p>
+        <form id="customForm" class="custom" hidden>
+          <label>Width <input id="customW" type="number" min="240" max="1400" inputmode="numeric"></label>
+          <label>Height <input id="customH" type="number" min="320" max="2000" inputmode="numeric"></label>
+          <label>Corner <input id="customR" type="number" min="0" max="80" inputmode="numeric"></label>
+          <label class="wide">Cutout <select id="customCut"></select></label>
+        </form>
       </div>
-    </div>
 
-    <section class="rack" aria-label="Devices">
-      <h2 id="deviceName"></h2>
-      <p id="deviceSize"></p>
-      <div id="devices" class="devices"></div>
-      <form id="customForm" class="custom" hidden>
-        <label>Width <input id="customW" type="number" min="240" max="1400" inputmode="numeric"></label>
-        <label>Height <input id="customH" type="number" min="320" max="2000" inputmode="numeric"></label>
-        <label>Corner <input id="customR" type="number" min="0" max="80" inputmode="numeric"></label>
-        <label class="wide">Cutout <select id="customCut"></select></label>
-      </form>
-      <button type="button" id="compare" class="compare" title="Compare (C)"><svg><use href="#i-compare"/></svg><span id="compareText"></span></button>
-      <label class="switch"><span>Block store links</span><input type="checkbox" role="switch" id="block"></label>
-      <label class="switch"><span>Show home bar</span><input type="checkbox" role="switch" id="homeBar"></label>
+      <div class="shelf">
+        <div id="devices" class="devices" role="group" aria-label="Devices"></div>
+        <div class="shelf-side">
+          <button type="button" id="compare" class="compare" title="Compare (C)"><svg><use href="#i-compare"/></svg><span id="compareText"></span></button>
+          <label class="switch"><span>Block store links</span><input type="checkbox" role="switch" id="block"></label>
+          <label class="switch"><span>Show home bar</span><input type="checkbox" role="switch" id="homeBar"></label>
+        </div>
+      </div>
     </section>
   </main>
 

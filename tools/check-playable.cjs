@@ -15,7 +15,6 @@ const { APP_CONFIG, DEVICES, CUTOUTS, AdBridge } = globalThis;
 
 // Catalog entries match the files on disk
 for (const game of APP_CONFIG.games) {
-  assert.ok(APP_CONFIG.categories[game.category], `${game.folder}: unknown category ${game.category}`);
   assert.ok(fs.existsSync(path.join(SOURCE, `assets/posters/${game.folder}.webp`)), `${game.folder}: missing poster`);
   for (const [version, bytes] of Object.entries(game.versions)) {
     const file = path.join(SOURCE, APP_CONFIG.buildsPath, game.folder, `${version}.html`);

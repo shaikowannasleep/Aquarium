@@ -1,4 +1,4 @@
-/* DinDun playable ads. The page takes the colour of the game being played:
+/* DinDun playable ads. Each game is a full-height strip in its own colour;
    --field and --on come from config.js, everything else derives from them. */
 
 @font-face { font-family: "Dela Gothic One"; font-display: swap; src: url(assets/fonts/dela-gothic-one-latin-400-normal.woff2) format("woff2"); }
@@ -10,35 +10,13 @@
 @font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url(assets/fonts/be-vietnam-pro-vietnamese-600-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
 @font-face { font-family: "Be Vietnam Pro"; font-weight: 800; font-display: swap; src: url(assets/fonts/be-vietnam-pro-vietnamese-800-normal.woff2) format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
 
-:root {
-  color-scheme: light;
-  --field: #17635a;
-  --on: #ffffff;
-  --bg: var(--field);
-  --ink: var(--on);
-  --soft: color-mix(in srgb, var(--ink) 11%, transparent);
-  --line: color-mix(in srgb, var(--ink) 34%, transparent);
-  --focus: var(--ink);
-}
-:root.dark {
-  color-scheme: dark;
-  --bg: color-mix(in oklab, var(--field) 26%, #0d0e10);
-  --ink: #f5f2ea;
-}
+:root { color-scheme: light; --mix: 100%; --night: #0d0e10; }
+:root.dark { color-scheme: dark; --mix: 30%; }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { height: 100%; }
-body {
-  margin: 0;
-  min-height: 100%;
-  background: var(--bg);
-  color: var(--ink);
-  font: 400 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
-  transition: background-color .35s, color .35s;
-}
-h1, h2, p, ul, dl, dd, figure { margin: 0; padding: 0; }
-ul { list-style: none; }
+body { margin: 0; background: #111214; color: #fff; font: 400 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif; }
+h1, p, dl, dd, figure { margin: 0; padding: 0; }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
@@ -48,91 +26,143 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 .solid { fill: currentColor; }
 .waves { opacity: var(--waves, 1); }
 .cross { opacity: var(--cross, 0); }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.is-off { --waves: 0; --cross: 1; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 
-/* ---------- Header ---------- */
-.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 60px; padding: 0 24px; }
-.top nav { display: flex; gap: 4px; }
-.brand { white-space: nowrap; display: flex; align-items: center; gap: 12px; text-decoration: none; min-height: 44px; }
+/* Every coloured surface resolves its own palette from the game it shows */
+.strip, .now {
+  --bg: color-mix(in oklab, var(--field) var(--mix), var(--night));
+  --ink: var(--on);
+  --soft: color-mix(in srgb, var(--ink) 12%, transparent);
+  --line: color-mix(in srgb, var(--ink) 34%, transparent);
+  background: var(--bg);
+  color: var(--ink);
+}
+.dark .strip, .dark .now { --ink: #f5f2ea; }
+
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; margin-right: auto; font-size: 17px; }
 .brand img { border-radius: 50%; }
-.brand b { font-weight: 800; margin-right: 6px; }
-.plain { display: flex; align-items: center; gap: 8px; min-width: 44px; height: 44px; justify-content: center; padding: 0 12px; border-radius: 22px; text-decoration: none; font-weight: 600; }
+.brand b { font-weight: 800; }
+.plain { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 12px; border-radius: 22px; text-decoration: none; font-weight: 600; }
 
-/* ---------- Desk layout ---------- */
-.desk { display: grid; grid-template-columns: 312px minmax(0, 1fr) 68px 288px; }
-.info, .rack { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 12px 24px 24px; }
+/* ---------- Strips ---------- */
+#app { display: flex; height: 100vh; height: 100dvh; overflow: auto hidden; }
+.strip { position: relative; flex: 0 0 clamp(92px, 9vw, 148px); display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; padding: 24px 0 0; text-align: left; transition: flex-basis .25s; }
+.strip[aria-current] { display: none; }
+.strip-text { writing-mode: vertical-rl; flex: 1; min-height: 0; overflow: hidden; }
+.strip-text b { font: 400 clamp(24px, 4.2vh, 36px)/1.15 "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif; }
+.strip-text > span { display: none; }
+.strip-phone { width: 76%; margin-bottom: -18%; margin-top: 16px; padding: 4px; border-radius: 15px; background: #17181b; box-shadow: 0 12px 26px -8px rgb(0 0 0 / .5); transition: transform .25s; }
+.strip-phone img { display: block; width: 100%; height: auto; border-radius: 11px; }
+.strip:focus-visible { outline-offset: -5px; }
+@media (hover: hover) {
+  .strip:hover { flex-basis: clamp(110px, 11vw, 176px); }
+  .strip:hover .strip-phone { transform: translateY(-14%); }
+}
 
-.selected h1 { font: 400 38px/1.08 "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif; text-wrap: balance; overflow-wrap: break-word; }
-.selected p { margin-top: 12px; }
-.note { font-weight: 600; }
-.gallery-intro { display: none; }
-
+/* ---------- Play mode: the ad on the left, everything about it on the right ---------- */
+.now {
+  flex: 1 0 560px;
+  display: grid;
+  grid-template: "stage links" auto "stage head" minmax(0, 1fr) "stage controls" auto "stage try" auto "stage side" auto / minmax(0, 1fr) minmax(0, 1.12fr);
+  column-gap: clamp(20px, 3vw, 56px);
+  padding: 20px clamp(20px, 3vw, 48px) 28px clamp(16px, 2.4vw, 40px);
+}
+.links { grid-area: links; display: flex; gap: 4px; }
+.links .brand { margin-left: 0; }
+.stage { grid-area: stage; display: flex; min-height: 0; }
+.head { grid-area: head; align-self: end; overflow: hidden; }
+.head h1 { font: 400 clamp(34px, min(5vw, 9.4vh), 84px)/1 "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif; overflow-wrap: break-word; text-wrap: balance; }
+.head p { margin-top: clamp(8px, 2vh, 20px); max-width: 40ch; font-size: clamp(15px, 2.2vh, 19px); line-height: 1.45; }
+.head .note { margin-top: 6px; font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.chip { height: 36px; padding: 0 14px; border-radius: 18px; background: var(--soft); font-weight: 600; }
+.chip { height: 40px; padding: 0 16px; border-radius: 20px; background: var(--soft); font-weight: 600; }
 .chip[aria-pressed=true] { background: var(--ink); color: var(--bg); }
 
-.finder { margin-top: 20px; }
-.finder label { font-weight: 600; }
-.finder input { display: block; width: 100%; height: 44px; margin-top: 4px; }
-input[type=search], input[type=number], select { height: 44px; border: 0; border-radius: 10px; padding: 0 12px; background: var(--soft); font-size: 16px; }
-select option { color: #14110a; background: #fff; }
+.controls { grid-area: controls; display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(12px, 3vh, 28px); }
+.controls > button { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px 0 13px; border-radius: 23px; background: var(--soft); font-weight: 600; }
+.zoom { display: none; border-radius: 23px; background: var(--soft); }
+.zoom button { display: grid; place-items: center; min-width: 46px; height: 46px; border-radius: 23px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.games { margin: 20px -12px 0; }
-.game { display: flex; align-items: center; gap: 14px; width: 100%; padding: 8px 12px; border-radius: 16px; text-align: left; }
-.game img { width: 44px; height: 60px; object-fit: cover; border-radius: 8px; flex: none; background: var(--game); }
-.game-text { display: grid; line-height: 1.35; }
-.game-text b { font-weight: 600; }
-.game-text span { font-size: 14px; }
-.game-note { display: none; }
-.game[aria-current] { background: var(--ink); color: var(--bg); }
+.open-test { grid-area: try; justify-self: start; align-self: start; display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 12px 24px 12px 18px; border-radius: 18px; background: var(--ink); color: var(--bg); text-align: left; line-height: 1.35; }
+.open-test > svg { width: 26px; height: 26px; }
+.open-test > span > span { display: block; font-size: 14px; }
+.open-test b { font-weight: 800; }
 
-.checks { margin-top: 20px; border-top: 1px solid var(--line); }
-.checks > div { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.checks dd { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.checks dd a { margin-right: 12px; }
-.fps { grid-column: 1 / -1; width: 100%; height: 28px; margin-top: 4px; }
+.side { grid-area: side; }
+.checks { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px 16px; margin-top: clamp(16px, 4vh, 40px); padding-top: 14px; border-top: 2px solid var(--line); }
+.checks > div { display: flex; flex-direction: column; }
+.checks dd { font-weight: 800; font-size: clamp(18px, 1.8vw, 26px); line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.checks dt { font-size: 14px; line-height: 1.35; }
+.checks dt a { white-space: nowrap; }
+.credit { margin-top: 14px; font-size: 14px; }
+[data-mode=test] .credit { display: none; }
+.fps, .meter { display: none; }
 .fps path { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
 .fps polyline { vector-effect: non-scaling-stroke; }
-.meter { grid-column: 1 / -1; height: 6px; margin-top: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }
 .meter i, .bar i { display: block; height: 100%; background: currentColor; transform: scaleX(0); transform-origin: 0 0; transition: transform .2s; }
+.shelf, .close-test, .custom { display: none; }
+
+/* A phone on its side takes the full width, with the text underneath */
+[data-mode=play] .now.is-wide { grid-template: "links links" auto "stage stage" minmax(0, 1fr) "head controls" auto "head try" auto "side side" auto / minmax(0, 1fr) minmax(0, 1fr); }
+.is-wide .head { align-self: start; margin-top: clamp(10px, 2.4vh, 24px); }
+.is-wide .head h1 { font-size: clamp(30px, min(3.4vw, 6.4vh), 54px); }
+.is-wide .controls { margin-top: clamp(10px, 2.4vh, 24px); }
+.is-wide .checks { margin-top: 16px; }
+
+/* ---------- Test mode: bar on top, bench in the middle, device shelf below ---------- */
+[data-mode=test] .strip, [data-mode=test] .links, [data-mode=test] .open-test { display: none; }
+[data-mode=test] .now { flex: 1 1 0; grid-template: "close head controls controls" auto "stage stage stage side" minmax(0, 1fr) "shelf shelf shelf shelf" auto / auto minmax(0, 1fr) auto auto; column-gap: 20px; padding: 12px 0 0; }
+[data-mode=test] .close-test { grid-area: close; align-self: center; display: flex; align-items: center; gap: 8px; height: 46px; margin-left: 20px; padding: 0 18px 0 14px; border-radius: 23px; background: var(--ink); color: var(--bg); font-weight: 600; }
+[data-mode=test] .head { align-self: center; display: flex; align-items: center; gap: 12px; margin: 0; }
+[data-mode=test] .head h1 { font-size: 24px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-mode=test] .head p { display: none; }
+[data-mode=test] .chips { margin: 0; flex-wrap: nowrap; }
+[data-mode=test] .controls { margin: 0 20px 0 0; flex-wrap: nowrap; }
+[data-mode=test] .zoom { display: flex; }
+[data-mode=test] .stage { padding: 20px 24px 24px; }
+[data-mode=test] .side { width: 236px; margin-right: 32px; align-self: center; max-height: 100%; overflow-y: auto; }
+[data-mode=test] .checks { display: grid; grid-template-columns: 1fr; gap: 0; margin: 0; padding: 0; border: 0; }
+[data-mode=test] .checks > div { padding: 12px 0; border-top: 2px solid var(--line); }
+[data-mode=test] .checks > div:first-child { border: 0; }
+[data-mode=test] .checks dd { font-size: 30px; }
+[data-mode=test] .fps { display: block; width: 100%; height: 30px; margin-top: 6px; }
+[data-mode=test] .meter { display: block; height: 8px; margin-top: 8px; border-radius: 4px; background: var(--soft); overflow: hidden; }
 .meter.is-over { outline: 2px solid currentColor; outline-offset: 2px; }
+[data-mode=test] .is-comparing .side { display: none; }
+[data-mode=test] .is-comparing .stage { grid-column: 1 / -1; }
 
-/* ---------- Tools ---------- */
-.tools { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
-.tools > button { display: grid; justify-items: center; gap: 2px; padding: 8px 0; border-radius: 14px; font-size: 13px; }
-.zoom { display: grid; margin: 8px 10px 0; border-radius: 24px; background: var(--soft); }
-.zoom button { display: grid; place-items: center; height: 40px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 24px; }
-.is-off { --waves: 0; --cross: 1; }
+.custom { grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 0 4px; border-top: 2px solid var(--line); }
+[data-mode=test] .custom { display: grid; }
+.custom label { font-size: 14px; }
+.custom input, .custom select { display: block; width: 100%; height: 44px; border: 0; border-radius: 10px; padding: 0 10px; background: var(--soft); font-size: 16px; }
+.custom input { appearance: textfield; }
+.custom input::-webkit-inner-spin-button { display: none; }
+.custom .wide { grid-column: 1 / -1; }
+select option { color: #14110a; background: #fff; }
 
-/* ---------- Device rack ---------- */
-.rack h2 { font-size: 20px; font-weight: 800; line-height: 1.2; }
-.rack > p { margin-top: 2px; font-variant-numeric: tabular-nums; }
-.devices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 14px -8px 0; }
-.device { display: grid; justify-items: center; align-content: end; gap: 6px; padding: 10px 2px 8px; border-radius: 14px; font-size: 13px; line-height: 1.2; }
+[data-mode=test] .shelf { grid-area: shelf; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 0 32px 0 20px; background: var(--soft); }
+.devices { display: flex; align-items: stretch; flex: 1 1 auto; justify-content: space-between; max-width: 940px; overflow-x: auto; scrollbar-width: none; }
+.device { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; padding: 12px 10px 10px; font-size: 13px; line-height: 1.2; white-space: nowrap; }
 .device svg { width: calc(var(--w) * var(--draw, 1)); height: auto; stroke-width: 18; }
 .device .glass-line { stroke-width: 8; opacity: .55; }
 .device circle:not(.line), .device path, .device rect:not(.case, .glass-line) { fill: currentColor; stroke: none; }
 .device .line { stroke-width: 10; }
 .device[aria-pressed=true] { background: var(--ink); color: var(--bg); font-weight: 600; }
-
-.custom { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.custom label { font-size: 14px; }
-.custom input, .custom select { display: block; width: 100%; }
-.custom .wide { grid-column: 1 / -1; }
-
-.compare { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin: 16px 0 8px; border: 2px solid currentColor; border-radius: 14px; font-weight: 600; }
+.device:focus-visible { outline-offset: -5px; }
+.shelf-side { flex: 0 0 236px; align-self: center; padding: 6px 0; }
+.compare { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px; border: 2px solid currentColor; border-radius: 22px; font-weight: 600; }
 .compare[aria-pressed=true] { background: var(--ink); color: var(--bg); }
-.switch { display: flex; justify-content: space-between; align-items: center; min-height: 44px; cursor: pointer; }
-.switch input { appearance: none; width: 44px; height: 26px; margin: 0; border: 2px solid currentColor; border-radius: 13px; cursor: pointer; position: relative; }
+.switch { display: flex; justify-content: space-between; align-items: center; min-height: 38px; cursor: pointer; }
+.switch input { appearance: none; position: relative; width: 44px; height: 26px; margin: 0; border: 2px solid currentColor; border-radius: 13px; cursor: pointer; }
 .switch input::before { content: ""; position: absolute; top: 4px; left: 4px; width: 14px; height: 14px; border-radius: 50%; background: currentColor; transition: transform .15s; }
 .switch input:checked { background: var(--ink); }
 .switch input:checked::before { background: var(--bg); transform: translateX(18px); }
 
 /* ---------- Stage and phones ---------- */
-.stage { position: relative; display: flex; padding: 8px 16px 20px; }
 .stage.can-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .deck { display: grid; grid-template-columns: repeat(var(--columns, 1), auto); gap: 24px; margin: auto; align-items: end; justify-items: center; }
-.deck figcaption { margin-top: 8px; height: 26px; text-align: center; font-weight: 600; white-space: nowrap; }
+.deck figcaption { display: grid; height: 46px; margin-top: 8px; text-align: center; font-size: 14px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .play-bar { display: none; }
 
 .phone { position: relative; margin: auto; }
@@ -173,8 +203,8 @@ select option { color: #14110a; background: #fff; }
 
 /* ---------- Player: the ad fills the window under a slim bar ---------- */
 .is-full, .is-full body { overflow: hidden; }
-.is-full .top, .is-full footer, .is-full .info, .is-full .tools, .is-full .rack { visibility: hidden; }
-.is-full .stage { position: fixed; inset: 0; z-index: 10; display: block; padding: 0; overflow: hidden; background: #000; visibility: visible; margin-top: calc(52px + env(safe-area-inset-top, 0px)); }
+.is-full .strip, .is-full .now > :not(.stage), .is-full footer, .is-full .mobile-top { visibility: hidden; }
+.is-full .stage { position: fixed; inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0; z-index: 10; display: block; padding: 0; overflow: hidden; background: #000; }
 .is-full .play-bar { position: fixed; inset: 0 0 auto; display: flex; align-items: center; gap: 4px; height: calc(52px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 6px 0; background: var(--bg); }
 .play-bar b { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .play-bar button { display: grid; place-items: center; width: 48px; height: 48px; }
@@ -183,55 +213,53 @@ select option { color: #14110a; background: #fff; }
 .is-full .phone-body { box-shadow: none; }
 .is-full .glass, .is-full .phone-button, .is-full .home-bar { display: none; }
 
-footer { padding: 0 24px 16px; font-size: 14px; }
+.mobile-top { display: none; }
+footer { font-size: 14px; }
 
-/* ---------- Desk fills the window; columns scroll on their own ---------- */
+/* ---------- Wide screens ---------- */
 @media (min-width: 900px) {
-  body { display: grid; grid-template-rows: 60px minmax(0, 1fr) auto; height: 100vh; height: 100dvh; overflow: hidden; }
-  .desk { min-height: 0; grid-template-rows: minmax(0, 1fr); }
-  .stage { min-height: 0; }
-  footer { padding-block: 0 10px; }
+  body { overflow: hidden; }
+  footer { display: none; }
 }
 @media (min-width: 900px) and (max-width: 1179px) {
-  .desk { grid-template-columns: 256px minmax(0, 1fr) 60px 236px; }
-  .info, .rack { padding-inline: 16px; }
-  .selected h1 { font-size: 30px; }
+  .controls > button { padding: 0 12px; }
+  [data-mode=test] .controls > button span { display: none; }
+  [data-mode=test] .controls > button { width: 46px; justify-content: center; padding: 0; }
+  .checks { grid-template-columns: repeat(2, auto); justify-content: start; column-gap: 40px; }
+  [data-mode=test] .side, .shelf-side { width: 200px; flex-basis: 200px; }
+  [data-mode=test] .shelf { gap: 12px; padding: 0 20px 0 0; }
+  .device { padding-inline: 5px; font-size: 13px; }
+  .shelf { --draw: .8; }
 }
 @media (min-width: 900px) and (max-height: 720px) {
-  .selected h1 { font-size: 30px; }
-  .tools > button { padding: 5px 0; }
-  .selected p { margin-top: 6px; }
-  .games { margin-top: 10px; }
-  .game { padding-block: 5px; }
-  .game img { width: 34px; height: 44px; }
-  .checks { margin-top: 10px; }
-  .checks > div { padding: 5px 0; }
-  .fps { height: 20px; }
-  .rack { --draw: .74; }
-  .device { padding: 6px 2px; }
-  .compare { min-height: 44px; margin: 8px 0 2px; }
-  .switch { min-height: 40px; }
+  .shelf { --draw: .62; }
+  .checks { margin-top: 14px; }
+  [data-mode=test] .checks > div { padding: 6px 0; }
+  [data-mode=test] .checks dd { font-size: 22px; }
+  [data-mode=test] .stage { padding-block: 12px 14px; }
+  .switch { min-height: 30px; }
+  .shelf-side { padding: 4px 0; }
 }
 
-/* ---------- Gallery: phones and small tablets ---------- */
+/* ---------- Phones: strips turn into stacked bands, a tap opens the player ---------- */
 @media (max-width: 899px) {
-  .top { padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
-  .desk { display: block; }
-  .tools, .rack, .checks, .selected { display: none; }
-  .stage { display: none; }
-  .info { padding: 12px 16px 32px; overflow: visible; }
-  .brand span span { display: none; }
-  .gallery-intro { display: block; }
-  .gallery-intro h2 { font: 400 clamp(32px, 9.5vw, 52px)/1.05 "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif; }
-  .gallery-intro p { margin-top: 10px; max-width: 44ch; }
-  .games { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 24px 14px; margin: 24px 0 0; }
-  .game { display: block; padding: 0; border-radius: 18px; }
-  .game img { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 18px; }
-  .game-text { margin-top: 10px; }
-  .game-note { display: block; font-weight: 600; }
-  .game[aria-current] { background: none; color: inherit; }
+  .mobile-top { display: flex; align-items: center; height: 60px; padding: 0 8px 0 16px; background: #111214; }
+  #app { display: block; height: auto; overflow: visible; }
+  .now { display: contents; }
+  .now > * { display: none !important; }
+  .is-full .now > .stage { display: block !important; }
+  .strip, .strip[aria-current] { display: flex; flex-direction: row; align-items: flex-start; width: 100%; height: clamp(176px, 24vh, 260px); padding: 20px 20px 0; gap: 16px; }
+  .strip-text { writing-mode: horizontal-tb; display: grid; gap: 4px; overflow: visible; }
+  .strip-text b { font-size: clamp(25px, 7.4vw, 44px); line-height: 1.05; margin-bottom: 4px; }
+  .strip-text > span { display: block; }
+  .strip-text .strip-note { font-weight: 600; }
+  .strip-phone { flex: none; width: clamp(118px, 34vw, 200px); margin: 0; padding: 5px; border-radius: 20px; transform: rotate(4deg); }
+  .strip-phone img { border-radius: 15px; }
+  footer { padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
 }
 
+::view-transition-group(*) { animation-duration: .32s; }
+#now { view-transition-name: now; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }

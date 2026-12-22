@@ -17,13 +17,19 @@ Trang chạy thử playable ad (HTML5 / WebGL / Luna) trên máy giả lập, k�
 
 | File | Việc |
 |---|---|
-| `index.html`, `style.css` | Khung trang. Màu nền lấy từ game đang chọn, có bản sáng và tối. |
-| `config.js` | Danh sách game, ngân sách dung lượng, ngưỡng hiện ô tìm kiếm (trên 6 game). |
+| `index.html`, `style.css` | Khung trang. Mỗi game là một dải màu cao hết màn hình, có bản sáng và tối. |
+| `config.js` | Danh sách game, màu của từng game, ngân sách dung lượng. |
 | `app/devices.js` | 8 máy và máy tuỳ chỉnh: viewport CSS px, viền, bo góc, kiểu tai thỏ. |
 | `app/bridge.js` | Chạy trong ad trước mọi code khác: tắt tiếng, chặn link store, MRAID 3 giả lập, pixel ratio, hệ điều hành, đếm khung hình. |
 | `app/phone.js` | Một máy giả lập: khung, màn hình, iframe. |
 | `app/main.js` | Chọn game, chọn máy, so sánh, thu phóng, phát toàn màn hình, bảng đo. |
 | `assets/disable-devtool.min.js` | Lá chắn chống rip. |
+
+## Bố cục
+
+- **Play:** dải của game đang chọn mở rộng tại chỗ, ad chạy bên trái, thông tin và nút bên phải. Các game khác là dải hẹp, bấm để đổi.
+- **Test:** các dải ẩn đi, ad ở giữa, số đo bên phải, kệ máy ở dưới cùng, có so sánh và zoom.
+- **Dưới 900px:** các dải xếp chồng theo chiều dọc, chạm để chơi toàn màn hình.
 
 ## Điều cần nhớ
 
@@ -32,9 +38,8 @@ Trang chạy thử playable ad (HTML5 / WebGL / Luna) trên máy giả lập, k�
 - Kích thước của Galaxy A15 và Galaxy Tab là giá trị ước tính, chưa đo trên máy thật.
 - Tốc độ khung hình là của máy đang mở trang, không phải của điện thoại được giả lập.
 - Mở bằng `file://` thì ad vẫn chạy nhưng không có bảng đo, vì trình duyệt không cho đọc file.
-- Dưới 900px trang chuyển thành thư viện, chạm để chơi toàn màn hình.
 
-Phím tắt: `R` chơi lại, `O` xoay, `M` tắt tiếng, `F` đầy cửa sổ, `C` so sánh, `Esc` thoát.
+Phím tắt: `R` chơi lại, `O` xoay, `M` tắt tiếng, `F` đầy cửa sổ, `T` mở phần test, `C` so sánh (trong phần test), `←` `→` đổi game, `Esc` thoát.
 
 ## Chưa có
 

@@ -50,7 +50,7 @@ Aquarium/
 │   ├── playable/          # Playable ad test bench (source; docs copy via npm run sync:playable)
 │   │   ├── config.js      # Catalog of playable builds, per-game colours
 │   │   ├── app/           # devices.js, bridge.js (runs inside the ad), phone.js, main.js
-│   │   └── index.html     # Desk (device frames, compare, live checks) and phone gallery
+│   │   └── index.html     # Colour strips (play), device shelf (test), stacked bands on phones
 │   └── shared/            # Reusable modules across all games
 │       └── soft-lure.js   # SoftLureController (exponential damping input follower)
 ├── docs/                  # GitHub Pages publication root (Portfolio landing & demos)

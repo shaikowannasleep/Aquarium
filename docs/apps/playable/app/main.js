@@ -1,7 +1,10 @@
 /**
  * Hub controller: catalog, device picker, stage layout, playback and live checks.
- * Two layouts share this code. The desk (wide screens) previews ads in a device
- * frame; the gallery (phones, small tablets) plays them full screen on the device.
+ *
+ * Every game is a full-height strip in its own colour. The selected one opens in
+ * place (#now) and runs live. #now has two modes: play (the ad and what it is) and
+ * test (device shelf, compare, zoom, checks). Below 900px the strips stack and an ad
+ * plays full screen instead.
  */
 (function (global) {
   'use strict';
@@ -51,6 +54,7 @@
     direct: false,
     orientation: 'portrait',
     zoom: 'fit',
+    mode: 'play',
     comparing: false,
     full: false,
     run: 0,
@@ -59,6 +63,7 @@
 
   const gallery = global.matchMedia('(max-width: 899px)');
   const stage = $('stage');
+  const app = $('app');
 
   /* ------------------------------------------------------------------ *
    * Catalog
@@ -69,69 +74,44 @@
   const posterUrl = (game) => `assets/posters/${game.folder}.webp`;
   const sizeText = (bytes) => `${(bytes / MB).toFixed(1)} MB`;
 
-  const filter = { text: '', category: 'all' };
-
-  function renderGames() {
-    const list = $('games');
-    list.textContent = '';
-    CONFIG.games.forEach((game) => {
-      const item = node('li');
-      const button = node('button', 'game');
+  function renderStrips() {
+    CONFIG.games.forEach((game, i) => {
+      const button = node('button', 'strip');
       button.type = 'button';
       button.dataset.folder = game.folder;
-      button.style.setProperty('--game', game.field);
+      button.style.setProperty('--field', game.field);
+      button.style.setProperty('--on', game.on);
+      button.style.order = i;
+      button.style.viewTransitionName = `strip-${i}`;
       const img = node('img');
       img.src = posterUrl(game);
       img.alt = '';
       img.width = 430;
       img.height = 932;
-      const text = node('span', 'game-text');
+      const text = node('span', 'strip-text');
       text.append(node('b', '', game.name), node('span', '', `${game.tag}, ${sizeText(game.versions[latest(game)])}`));
-      if (game.note) text.append(node('span', 'game-note', game.note));
-      button.append(img, text);
+      if (game.note) text.append(node('span', 'strip-note', game.note));
+      const phone = node('span', 'strip-phone');
+      phone.append(img);
+      button.append(text, phone);
       button.addEventListener('click', () => select(game, latest(game), true));
-      item.append(button);
-      list.append(item);
+      app.append(button);
     });
-    applyFilter();
   }
 
-  function applyFilter() {
-    const words = filter.text.toLowerCase().trim();
-    let shown = 0;
-    CONFIG.games.forEach((game, i) => {
-      const haystack = `${game.name} ${game.tag} ${CONFIG.categories[game.category] || ''}`.toLowerCase();
-      const match = haystack.includes(words) && (filter.category === 'all' || game.category === filter.category);
-      $('games').children[i].hidden = !match;
-      if (match) shown++;
-    });
-    $('noGames').hidden = shown > 0;
-  }
-
-  function setupFinder() {
-    if (CONFIG.games.length <= CONFIG.searchFrom) return;
-    $('finder').hidden = false;
-    $('search').addEventListener('input', (event) => { filter.text = event.target.value; applyFilter(); });
-    const used = Object.keys(CONFIG.categories).filter((key) => CONFIG.games.some((game) => game.category === key));
-    if (used.length < 2) return;
-    ['all', ...used].forEach((key) => {
-      const button = node('button', 'chip', key === 'all' ? 'All' : CONFIG.categories[key]);
-      button.type = 'button';
-      button.setAttribute('aria-pressed', key === 'all');
-      button.addEventListener('click', () => {
-        filter.category = key;
-        [...$('tabs').children].forEach((tab) => tab.setAttribute('aria-pressed', tab === button));
-        applyFilter();
-      });
-      $('tabs').append(button);
-    });
+  /** Animates a layout change where the browser can; the change itself never waits. */
+  function swap(change) {
+    const still = global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still || gallery.matches || !document.startViewTransition || document.hidden) { change(); return Promise.resolve(); }
+    return document.startViewTransition(change).finished.catch(() => {});
   }
 
   function renderSelected() {
     const { game, version } = state;
-    const root = document.documentElement.style;
-    root.setProperty('--field', game.field);
-    root.setProperty('--on', game.on);
+    const now = $('now').style;
+    now.setProperty('--field', game.field);
+    now.setProperty('--on', game.on);
+    now.order = CONFIG.games.indexOf(game);
     $('title').textContent = game.name;
     $('blurb').textContent = game.blurb;
     $('note').textContent = game.note || '';
@@ -150,7 +130,7 @@
       button.addEventListener('click', () => select(game, name, true));
       box.append(button);
     });
-    document.querySelectorAll('.game').forEach((button) => {
+    document.querySelectorAll('.strip').forEach((button) => {
       if (button.dataset.folder === game.folder) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
     });
@@ -159,23 +139,48 @@
   /* ------------------------------------------------------------------ *
    * Loading a build
    * ------------------------------------------------------------------ */
-  /** Shows a game. On the gallery this also opens the full screen player. */
+  /** Opens a game. On small screens this also opens the full screen player. */
   function select(game, version, fromClick) {
+    const run = ++state.run; // drops a download still in flight
     if (state.game !== game) state.orientation = game.orientation || 'portrait';
     state.game = game;
     state.version = version;
     state.html = null;
-    renderSelected();
-    if (gallery.matches && !fromClick) return;
-    if (gallery.matches && !state.full) {
-      history.pushState({ player: true }, '', hash());
-      setFull(true);
+    state.phones.forEach((phone) => phone.showCover(posterUrl(game), 'Loading'));
+    const show = () => { renderSelected(); syncControls(); layout(); };
+    if (gallery.matches) {
+      show();
+      if (!fromClick) return;
+      if (!state.full) {
+        history.pushState({ player: true }, '', hash());
+        setFull(true);
+      }
+      load();
+      return;
     }
-    syncControls();
-    load();
+    if (!fromClick) { show(); load(); return; }
+    swap(show).then(() => { if (run === state.run) load(); });
   }
 
-  const hash = () => `#${state.game.folder}/${state.version}/${prefs.device}`;
+  function step(delta) {
+    const { games } = CONFIG;
+    const next = games[(games.indexOf(state.game) + delta + games.length) % games.length];
+    select(next, latest(next), true);
+  }
+
+  function setMode(mode) {
+    if (state.mode === mode || state.full || gallery.matches) return;
+    if (state.comparing) toggleCompare();
+    swap(() => {
+      state.mode = mode;
+      state.zoom = 'fit';
+      syncControls();
+      layout();
+      updateHash();
+    }).then(() => $(mode === 'test' ? 'closeTest' : 'openTest').focus({ preventScroll: true }));
+  }
+
+  const hash = () => `#${state.game.folder}/${state.version}/${prefs.device}${state.mode === 'test' ? '/test' : ''}`;
   const updateHash = () => { if (state.game) history.replaceState(history.state, '', hash()); };
 
   async function load() {
@@ -267,7 +272,12 @@
     state.phones.forEach((phone) => {
       const figure = node('figure');
       figure.append(phone.el);
-      if (state.comparing) figure.append(node('figcaption', '', phone.device.name));
+      if (state.comparing) {
+        const caption = node('figcaption');
+        phone.fpsLabel = node('span', '', '…');
+        caption.append(node('b', '', phone.device.name), phone.fpsLabel);
+        figure.append(caption);
+      }
       deck.append(figure);
     });
     layout();
@@ -286,7 +296,7 @@
     const W = width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
     const H = height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const gap = 24;
-    const caption = state.comparing ? 34 : 0;
+    const caption = state.comparing ? 54 : 0;
     const n = phones.length;
     let fit = 0;
     let columns = 1;
@@ -351,7 +361,7 @@
     if (gallery.matches) {
       state.run++;
       state.phones.forEach((phone) => phone.stop());
-      const current = document.querySelector('.game[aria-current]');
+      const current = document.querySelector('.strip[aria-current]');
       if (current) current.focus({ preventScroll: true });
     }
   }
@@ -369,7 +379,7 @@
           : device.cut === 'teardrop' ? `<path d="M${w / 2 - 34} ${device.end}h68q-20 34-34 34t-34-34z"/>` : '';
     const button = device.button ? `<circle class="line" cx="${w / 2}" cy="${h - device.end / 2}" r="26"/>` : '';
     const dash = device.custom ? ' stroke-dasharray="44 30"' : '';
-    return `<svg viewBox="-8 -8 ${w + 16} ${h + 16}" style="--w:${((w + 16) * 0.078).toFixed(1)}px" aria-hidden="true">
+    return `<svg viewBox="-8 -8 ${w + 16} ${h + 16}" style="--w:${((w + 16) * 0.074).toFixed(1)}px" aria-hidden="true">
       <rect class="case" width="${w}" height="${h}" rx="${device.body}"${dash}/>
       <rect class="glass-line" x="${device.side}" y="${device.end}" width="${device.w}" height="${device.h}" rx="${device.r}"/>${cut}${button}</svg>`;
   }
@@ -469,23 +479,22 @@
   function syncControls() {
     const { comparing, orientation } = state;
     const device = findDevice(prefs.device);
-    document.documentElement.classList.toggle('is-comparing', comparing);
+    app.dataset.mode = state.mode;
+    $('now').classList.toggle('is-comparing', comparing);
+    $('now').classList.toggle('is-wide', orientation !== 'portrait');
     document.documentElement.classList.toggle('no-home-bar', !prefs.homeBar);
 
-    $('deviceName').textContent = comparing ? 'Comparing devices' : device.name;
-    $('deviceSize').textContent = comparing
-      ? `${prefs.compare.length} of ${MAX_COMPARE} running, sound off. Pick to add or remove.`
-      : orientation === 'portrait' ? `${device.w} × ${device.h} px` : `${device.h} × ${device.w} px`;
+    $('onDevice').textContent = `${device.name}, ${orientation === 'portrait' ? `${device.w} × ${device.h}` : `${device.h} × ${device.w}`}`;
     document.querySelectorAll('.device').forEach((button) => {
       const { key } = button.dataset;
       const on = comparing ? prefs.compare.includes(key) : key === prefs.device;
       button.setAttribute('aria-pressed', on);
       button.disabled = comparing && !on && prefs.compare.length >= MAX_COMPARE;
     });
-    $('customForm').hidden = !(comparing ? prefs.compare.includes('custom') : prefs.device === 'custom');
+    $('customForm').hidden = state.mode !== 'test' || comparing || prefs.device !== 'custom';
 
     $('compare').setAttribute('aria-pressed', comparing);
-    $('compareText').textContent = comparing ? 'Back to one device' : 'Compare devices';
+    $('compareText').textContent = comparing ? `${prefs.compare.length} running, stop comparing` : 'Compare devices';
     $('block').checked = prefs.block;
     $('homeBar').checked = prefs.homeBar;
     ['mute', 'barMute'].forEach((id) => {
@@ -510,6 +519,8 @@
     $('zoomOut').addEventListener('click', () => setZoom(-1));
     $('zoomValue').addEventListener('click', () => { state.zoom = 'fit'; layout(); });
     $('compare').addEventListener('click', toggleCompare);
+    $('openTest').addEventListener('click', () => setMode('test'));
+    $('closeTest').addEventListener('click', () => setMode('play'));
     $('block').addEventListener('change', (event) => {
       prefs.block = event.target.checked;
       save();
@@ -526,10 +537,13 @@
       o: rotate,
       m: () => { if (!state.comparing) setMuted(!prefs.muted); },
       f: () => (state.full ? closeFull() : setFull(true)),
-      c: toggleCompare
+      c: () => { if (state.mode === 'test') toggleCompare(); },
+      t: () => setMode(state.mode === 'test' ? 'play' : 'test'),
+      arrowleft: () => { if (state.mode === 'play') step(-1); },
+      arrowright: () => { if (state.mode === 'play') step(1); }
     };
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { closeFull(); return; }
+      if (event.key === 'Escape') { if (state.full) closeFull(); else setMode('play'); return; }
       if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest('input, select')) return;
       if (gallery.matches && !state.full) return;
       const action = keys[event.key.toLowerCase()];
@@ -542,6 +556,8 @@
     gallery.addEventListener('change', () => {
       if (state.full) leavePlayer();
       if (state.comparing) toggleCompare();
+      state.mode = 'play';
+      syncControls();
       if (gallery.matches) { state.run++; state.phones.forEach((phone) => phone.stop()); } else if (state.game) load();
     });
   }
@@ -552,13 +568,11 @@
   const SAMPLES = 48;
   const samples = new Float32Array(SAMPLES);
   let sampleCount = 0;
-  let lastFrames = 0;
-  let lastTime = 0;
   let taps = 0;
 
   function resetChecks(keepSize) {
     samples.fill(0);
-    sampleCount = lastFrames = lastTime = taps = 0;
+    sampleCount = taps = 0;
     $('fpsValue').textContent = '…';
     $('fpsLine').setAttribute('points', '');
     $('loadValue').textContent = '…';
@@ -570,31 +584,43 @@
   function showSize(bytes) {
     const limit = CONFIG.sizeLimitMB;
     const mb = bytes / MB;
-    $('sizeValue').textContent = `${mb.toFixed(2)} of ${limit} MB`;
+    $('sizeValue').textContent = `${mb.toFixed(2)} MB`;
+    $('sizeLabel').textContent = mb > limit ? `Over the ${limit} MB limit` : `File size, limit ${limit} MB`;
     $('sizeBar').style.transform = `scaleX(${Math.min(1, mb / limit)})`;
     $('sizeBar').parentElement.classList.toggle('is-over', mb > limit);
-    if (mb > limit) $('sizeValue').textContent += ', over the limit';
+  }
+
+  /** Frames per second since the last call, or -1 while there is nothing to measure. */
+  function measure(phone, now) {
+    const lab = phone.el.classList.contains('is-live') && phone.lab;
+    if (!lab || document.hidden) { phone.sampledAt = 0; return -1; }
+    const fps = phone.sampledAt && lab.frames >= phone.sampledFrames
+      ? ((lab.frames - phone.sampledFrames) * 1000) / (now - phone.sampledAt) : -1;
+    phone.sampledFrames = lab.frames;
+    phone.sampledAt = now;
+    return fps;
   }
 
   function sampleFps() {
-    const phone = state.phones[0];
-    const lab = phone && phone.el.classList.contains('is-live') && phone.lab;
-    if (!lab || document.hidden) { lastTime = 0; return; }
     const now = performance.now();
-    if (lastTime && lab.frames >= lastFrames) {
-      const fps = ((lab.frames - lastFrames) * 1000) / (now - lastTime);
-      samples.copyWithin(0, 1);
-      samples[SAMPLES - 1] = fps;
-      if (sampleCount < SAMPLES) sampleCount++;
-      $('fpsValue').textContent = `${Math.round(fps)} fps`;
-      let points = '';
-      for (let i = SAMPLES - sampleCount; i < SAMPLES; i++) {
-        points += `${((i * 100) / (SAMPLES - 1)).toFixed(1)},${(26 - (Math.min(samples[i], 72) / 72) * 24).toFixed(1)} `;
-      }
-      $('fpsLine').setAttribute('points', points);
+    if (state.comparing) {
+      state.phones.forEach((phone) => {
+        const fps = measure(phone, now);
+        if (fps >= 0) phone.fpsLabel.textContent = `${phone.device.w} × ${phone.device.h}, ${Math.round(fps)} fps`;
+      });
+      return;
     }
-    lastFrames = lab.frames;
-    lastTime = now;
+    const fps = state.phones.length ? measure(state.phones[0], now) : -1;
+    if (fps < 0) return;
+    samples.copyWithin(0, 1);
+    samples[SAMPLES - 1] = fps;
+    if (sampleCount < SAMPLES) sampleCount++;
+    $('fpsValue').textContent = `${Math.round(fps)} fps`;
+    let points = '';
+    for (let i = SAMPLES - sampleCount; i < SAMPLES; i++) {
+      points += `${((i * 100) / (SAMPLES - 1)).toFixed(1)},${(26 - (Math.min(samples[i], 72) / 72) * 24).toFixed(1)} `;
+    }
+    $('fpsLine').setAttribute('points', points);
   }
 
   function onStoreTap(phone, url) {
@@ -633,14 +659,12 @@
    * Start
    * ------------------------------------------------------------------ */
   function init() {
-    const [folder, version, device] = decodeURIComponent(location.hash.slice(1)).split('/');
+    const [folder, version, device, mode] = decodeURIComponent(location.hash.slice(1)).split('/');
     const linked = CONFIG.games.find((game) => game.folder === folder);
     if (device && findDevice(device)) prefs.device = device;
+    if (mode === 'test' && !gallery.matches) state.mode = 'test';
 
-    const total = CONFIG.games.reduce((sum, game) => sum + versionsOf(game).length, 0);
-    $('count').textContent = total === CONFIG.games.length ? `${total} playable ads` : `${CONFIG.games.length} playable ads, ${total} builds`;
-    setupFinder();
-    renderGames();
+    renderStrips();
     setupCustom();
     renderDevices();
     setupControls();
