@@ -35,6 +35,7 @@
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="school" aria-hidden="true"></canvas>
+  <canvas id="front" aria-hidden="true"></canvas>
 
   <header>
     <a class="brand" href="#top"><img src="assets/avatar.png" alt="" width="32" height="32"><span lang="vi">Văn Đình Dũng</span></a>
@@ -49,11 +50,12 @@
 
   <div class="deck" role="group" aria-label="Motion controls">
     <button id="film" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Play the film</span></button>
-    <button id="still" type="button" aria-pressed="false">Pause motion</button>
+    <button id="sound" class="round" type="button" aria-pressed="false" aria-label="Turn sound on" title="Turn sound on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="yes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="no" d="m16.5 9.5 5 5m0-5-5 5"/></svg></button>
+    <button id="still" class="round" type="button" aria-pressed="false" aria-label="Pause motion" title="Pause motion"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="no" d="M8.5 5v14M15.5 5v14"/><path class="yes" d="M8 5v14l11-7z"/></svg></button>
   </div>
 
   <main id="main">
-    <section class="hero" data-field="coral" data-film="4.5">
+    <section class="hero" data-field="coral" data-film="5" data-energy="1">
       <div class="stage">
         <div class="slot" data-word="DŨNG" data-tall="DŨ/NG" aria-hidden="true"></div>
         <div class="hero-text" data-dry>
@@ -63,13 +65,13 @@
       </div>
     </section>
 
-    <section class="squeeze pin" id="about" data-field="white" data-len="2.6" data-film="4">
+    <section class="squeeze pin" id="about" data-field="white" data-len="2.6" data-film="5" data-energy="2">
       <div class="stage">
         <h2 id="squeeze"><span>Don’t</span> <span>watch.</span> <span>Play.</span></h2>
       </div>
     </section>
 
-    <section class="playable" data-field="blue" data-film="4">
+    <section class="playable" data-field="blue" data-film="3" data-energy="2">
       <div class="stage">
         <div class="playable-text" data-dry>
           <h2>Here is one. Tap the water.</h2>
@@ -99,7 +101,7 @@
     </section>
 
     <div id="work">
-      <section class="project pin" data-field="teal" data-len="1.7" data-film="3.2">
+      <section class="project pin" data-field="teal" data-icon="bowl" data-len="2.6" data-film="5">
         <div class="stage">
           <h2 data-wide data-dry>Aquarium</h2>
           <a class="frame" href="apps/aquarium/" aria-label="Open Aquarium"><video src="assets/site/media/aquarium.mp4" poster="assets/site/media/aquarium.jpg" muted loop playsinline preload="none"></video></a>
@@ -111,7 +113,7 @@
         </div>
       </section>
 
-      <section class="project pin flip" data-field="forest" data-len="1.7" data-film="3.2">
+      <section class="project pin flip" data-field="forest" data-icon="sword" data-len="2.6" data-film="5">
         <div class="stage">
           <h2 data-wide data-dry>Idle RPG</h2>
           <a class="frame" href="apps/idle-rpg/" aria-label="Play Idle RPG"><video src="assets/site/media/idle-rpg.mp4" poster="assets/site/media/idle-rpg.jpg" muted loop playsinline preload="none"></video></a>
@@ -123,7 +125,7 @@
         </div>
       </section>
 
-      <section class="project pin" data-field="navy" data-len="1.7" data-film="3.2">
+      <section class="project pin" data-field="navy" data-icon="lantern" data-len="2.6" data-film="5">
         <div class="stage">
           <h2 data-wide data-dry>Abyssal Dive</h2>
           <a class="frame" href="apps/abyssal-dive/" aria-label="Play Abyssal Dive"><video src="assets/site/media/abyssal-dive.mp4" poster="assets/site/media/abyssal-dive.jpg" muted loop playsinline preload="none"></video></a>
@@ -135,7 +137,7 @@
         </div>
       </section>
 
-      <section class="project pin flip" data-field="pink" data-len="1.7" data-film="3.2">
+      <section class="project pin flip" data-field="pink" data-icon="heart" data-len="2.6" data-film="5">
         <div class="stage">
           <h2 data-wide data-dry>Sticker Room</h2>
           <a class="frame drift" href="https://shaikowannasleep.github.io/sticker-room/" target="_blank" rel="noopener" aria-label="Play Sticker Room"><img src="assets/site/media/sticker-room.jpg" alt="A pink 3D bedroom filled with stickers and toys" loading="lazy" width="800" height="500"></a>
@@ -148,7 +150,7 @@
         </div>
       </section>
 
-      <section class="project pin" data-field="crimson" data-len="1.7" data-film="3.2">
+      <section class="project pin" data-field="crimson" data-icon="book" data-len="2.6" data-film="5">
         <div class="stage">
           <h2 data-wide data-dry>TGSH Wiki</h2>
           <a class="frame drift" href="https://tgsh-wiki.vercel.app/" target="_blank" rel="noopener" aria-label="Open TGSH Wiki"><img src="assets/site/media/webwiki.jpg" alt="Wiki home page with a painted hero split between blue and red" loading="lazy" width="800" height="500"></a>
@@ -178,7 +180,7 @@
       </div>
     </section>
 
-    <section class="budget pin" data-field="ink" data-len="3.4" data-film="7">
+    <section class="budget pin" data-field="ink" data-len="3.4" data-film="7" data-energy="2">
       <div class="stage">
         <h2 class="hidden">The budget I build to</h2>
         <div class="slot" data-word="5 MB|60 FPS|0 GC" data-tall="5/MB|60/FPS|0/GC" aria-hidden="true"></div>
@@ -191,7 +193,7 @@
       </div>
     </section>
 
-    <section class="path pin" id="path" data-field="yellow" data-len="3" data-film="6">
+    <section class="path pin" id="path" data-field="yellow" data-len="3" data-film="5" data-current="3">
       <div class="stage">
         <h2 data-dry>Upstream since 2022</h2>
         <ol id="track">
@@ -220,7 +222,7 @@
       </div>
     </section>
 
-    <section class="contact" id="contact" data-field="coral" data-film="5">
+    <section class="contact" id="contact" data-field="coral" data-film="5" data-energy="1">
       <div class="stage">
         <div class="slot" data-word="HELLO" data-tall="HE/LLO" aria-hidden="true"></div>
         <div class="contact-text" data-dry>
@@ -237,7 +239,11 @@
     </section>
   </main>
 
+  <script src="assets/site/fish3d.js" defer></script>
+  <script src="assets/site/icons.js" defer></script>
   <script src="assets/site/school.js" defer></script>
+  <script src="assets/site/stage.js" defer></script>
+  <script src="assets/site/sound.js" defer></script>
   <script src="assets/site/feed.js" defer></script>
   <script src="assets/site/main.js" defer></script>
 </body>

@@ -14,7 +14,7 @@ async function check(browser, [w, h], reducedMotion) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, isMobile: touch, hasTouch: touch, reducedMotion });
   const bad = [];
   page.on('pageerror', (e) => bad.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && bad.push(m.text()));
+  page.on('console', (m) => (m.type() === 'error' || m.text().startsWith('3D is off')) && bad.push(m.text()));
   page.on('request', (r) => { if (!r.url().startsWith(URL) && !/^(data|blob):/.test(r.url())) bad.push(`remote request ${r.url()}`); });
   await page.goto(URL, { waitUntil: 'load' });
   await page.waitForFunction(() => document.documentElement.classList.contains('gl') && document.fonts.status === 'loaded');
@@ -37,6 +37,8 @@ async function check(browser, [w, h], reducedMotion) {
     if (fit.tall) bad.push(`${fit.id}: content is taller than its stage`);
     if (fit.clash) bad.push(`${fit.id}: text overlaps the title`);
     await page.waitForTimeout(250);
+    const shut = await page.evaluate((n) => document.querySelectorAll('main section')[n].classList.contains('shut'), i);
+    if (shut) bad.push(`${fit.id}: the footage never opened`);
   }
   fs.mkdirSync(OUT, { recursive: true });
   await page.screenshot({ path: path.join(OUT, `${name}.png`) });

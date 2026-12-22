@@ -55,7 +55,7 @@ Aquarium/
 │       └── soft-lure.js   # SoftLureController (exponential damping input follower)
 ├── docs/                  # GitHub Pages publication root (Portfolio landing & demos)
 │   ├── index.html         # Portfolio: scroll-directed motion site (see PORTFOLIO-DESIGN.md)
-│   ├── assets/site/       # Its code, fonts and recordings: school.js, main.js, feed.js, style.css
+│   ├── assets/site/       # Its code, fonts and recordings: fish3d.js, school.js, stage.js, main.js, sound.js, style.css
 │   ├── aquarium.svg       # Baked SMIL animated SVG for GitHub README
 │   └── apps/              # Published standalone web builds
 ├── tools/                 # Monorepo root check tools

@@ -22,7 +22,7 @@ const css = read('assets/site/style.css');
 for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) assertFile(`assets/site/${url}`);
 
 // The page makes no third-party request
-const js = ['school.js', 'feed.js', 'main.js'].map((f) => read(`assets/site/${f}`)).join('\n');
+const js = ['fish3d.js', 'icons.js', 'school.js', 'stage.js', 'sound.js', 'feed.js', 'main.js'].map((f) => read(`assets/site/${f}`)).join('\n');
 assert.ok(!/(?:src|poster)="https?:/.test(html), 'Remote media in docs/index.html');
 assert.ok(!/<link rel="(?:stylesheet|preload)" href="https?:/.test(html), 'Remote stylesheet or font in docs/index.html');
 assert.ok(!/https?:/.test(css), 'Remote URL in style.css');
@@ -33,6 +33,9 @@ for (const [, field] of html.matchAll(/data-field="([^"]+)"/g)) {
   assert.match(js, new RegExp(`\\b${field}: \\['#`), `No palette for field "${field}"`);
   assert.ok(css.includes(`[data-field=${field}]`), `No CSS fallback for field "${field}"`);
 }
+
+// Every project opens with a picture that icons.js can draw
+for (const [, icon] of html.matchAll(/data-icon="([^"]+)"/g)) assert.match(js, new RegExp(`\\b${icon}\\(g\\) \\{`), `No picture for icon "${icon}"`);
 
 // SEO, accessibility, motion
 for (const tag of ['<link rel="canonical"', 'property="og:image"', 'name="twitter:card"', 'application/ld+json']) assert.ok(html.includes(tag), `Missing ${tag}`);

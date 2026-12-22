@@ -25,6 +25,8 @@ img,video{display:block;max-width:100%}
 
 #school{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:-1;display:none}
 .gl #school{display:block}
+#front{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;z-index:4;pointer-events:none;visibility:hidden;display:none}
+.gl #front{display:block}
 
 header{position:fixed;z-index:5;top:16px;left:var(--gutter);right:var(--gutter);display:flex;justify-content:space-between;gap:12px;pointer-events:none}
 header>*{pointer-events:auto;background:#fff;color:var(--ink);border-radius:99px;display:flex;align-items:center;min-height:48px;box-shadow:0 0 0 2px var(--ink)}
@@ -44,6 +46,11 @@ button:hover,.button:hover{transform:scale(1.05)}
 #film i{width:0;height:0;border-left:11px solid;border-block:7px solid transparent}
 #film[aria-pressed=true] i{width:12px;height:12px;border:0;background:currentColor}
 #film::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--coral);transform:scaleX(var(--film,0));transform-origin:0 0}
+.round{padding:0!important;width:48px;justify-content:center}
+.round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.round svg path:first-child:not(.no){fill:currentColor}
+.round[aria-pressed=true] .no,.round[aria-pressed=false] .yes{display:none}
+#still .yes{fill:currentColor}
 .plain{font-weight:600;display:inline-flex;align-items:center;min-height:48px;padding:0 10px}
 
 section{position:relative}
@@ -51,7 +58,7 @@ section{position:relative}
 [data-field=blue]{background:var(--blue);color:#fff}[data-field=teal]{background:var(--teal);color:#fff}[data-field=forest]{background:var(--forest);color:#fff}
 [data-field=navy]{background:var(--navy);color:#fff}[data-field=crimson]{background:var(--crimson);color:#fff}[data-field=ink]{background:var(--ink);color:#fff}
 .gl body,.gl section{background:none}
-.stage{min-height:100svh;padding:var(--clear) var(--gutter);display:flex;flex-direction:column}
+.stage{position:relative;min-height:100svh;padding:var(--clear) var(--gutter);display:flex;flex-direction:column}
 .motion .pin{height:calc(var(--len)*100svh)}
 .motion .pin>.stage{position:sticky;top:0;height:100svh;overflow:clip}
 
@@ -101,8 +108,10 @@ h1{font-size:clamp(32px,4.1vw,58px)}
 .flip .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr)}
 .frame video,.frame img{width:100%;height:100%;object-fit:cover}
 .frame:hover{border-radius:44px}
-.motion .frame{transform:translateX(calc((1 - var(--q,1))*-70vw)) rotate(calc((1 - var(--q,1))*-14deg))}
-.motion .flip .frame{transform:translateX(calc((1 - var(--q,1))*70vw)) rotate(calc((1 - var(--q,1))*14deg))}
+.motion .frame{transform:perspective(1300px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(calc(.8 + var(--o,1)*.2))}
+.motion .shut .frame{clip-path:circle(calc(var(--o,1)*82%))}
+.motion .notes{opacity:calc((var(--o,1) - .7)*3.4);transform:translateY(calc((1 - var(--o,1))*34px))}
+.motion .notes:focus-within{opacity:1}
 .motion .drift img{transform:scale(calc(1.25 - var(--p,0)*.25))}
 .notes{display:grid;gap:14px;justify-items:start}
 .notes p:first-child{font-size:clamp(17px,1.5vw,21px)}
@@ -174,7 +183,7 @@ html:not(.motion) #track li{margin:0}
 @media(max-height:560px){
   :root{--clear:72px}
   header{top:8px}.deck{bottom:8px}
-  header>*,.deck button{min-height:44px}
+  header>*,.deck button{min-height:44px}.round{width:44px}
   .hero .stage,.contact .stage,.budget .stage{padding:64px var(--gutter) 60px;gap:8px}
   .project .stage{grid-template:auto minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr);padding:60px var(--gutter);gap:8px 4vw}
   .flip .stage{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
