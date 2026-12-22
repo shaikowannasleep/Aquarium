@@ -1,37 +1,24 @@
-// Copies the playable hub (D:\Dungvd\PlayableWeb, its own repo) into the portfolio so
-// /apps/playable/ is always the current hub, not a stale fork.
-//   node tools/sync-playable.cjs [hubDir]     (or PLAYABLE_HUB=...)
-// Replaces docs/apps/playable and apps/playable completely, then points the
-// "Back to Portfolio" links at the local portfolio (../../) instead of the live site.
-const fs = require('fs');
-const path = require('path');
+// Publishes the playable hub: apps/playable (source) -> docs/apps/playable (GitHub Pages).
+//   npm run sync:playable
+//   node tools/sync-playable.cjs <hubDir>   first imports new builds from another hub folder
+// Importing only copies <hubDir>/playable/category; the page itself is never overwritten.
+const fs = require('node:fs');
+const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const HUB = path.resolve(process.argv[2] || process.env.PLAYABLE_HUB || path.join(ROOT, '..', 'PlayableWeb'));
-const ENTRIES = ['index.html', 'script.js', 'style.css', 'config.js', 'favicon.svg', 'README.md', 'assets', 'device', 'playable'];
-const TARGETS = ['docs/apps/playable', 'apps/playable'];
-const PORTFOLIO_URL = 'https://shaikowannasleep.github.io/Aquarium/';
+const SOURCE = path.join(ROOT, 'apps/playable');
+const TARGET = path.join(ROOT, 'docs/apps/playable');
 
-if (!fs.existsSync(path.join(HUB, 'index.html'))) {
-    console.error(`hub not found: ${HUB}`);
+if (process.argv[2]) {
+  const builds = path.join(path.resolve(process.argv[2]), 'playable/category');
+  if (!fs.existsSync(builds)) {
+    console.error(`No builds found at ${builds}`);
     process.exit(1);
+  }
+  fs.cpSync(builds, path.join(SOURCE, 'playable/category'), { recursive: true });
+  console.log(`Imported builds from ${builds}. Add new ones to apps/playable/config.js.`);
 }
 
-const size = (p) => !fs.existsSync(p) ? 0
-    : fs.statSync(p).isDirectory() ? fs.readdirSync(p).reduce((s, n) => s + size(path.join(p, n)), 0)
-    : fs.statSync(p).size;
-const mb = (b) => (b / 1048576).toFixed(2) + ' MB';
-
-for (const rel of TARGETS) {
-    const dest = path.join(ROOT, rel);
-    const before = size(dest);
-    fs.rmSync(dest, { recursive: true, force: true });
-    fs.mkdirSync(dest, { recursive: true });
-    for (const entry of ENTRIES) {
-        const src = path.join(HUB, entry);
-        if (fs.existsSync(src)) fs.cpSync(src, path.join(dest, entry), { recursive: true });
-    }
-    const index = path.join(dest, 'index.html');
-    fs.writeFileSync(index, fs.readFileSync(index, 'utf8').split(`href="${PORTFOLIO_URL}"`).join('href="../../"'));
-    console.log(`${rel}: ${mb(before)} -> ${mb(size(dest))}`);
-}
+fs.rmSync(TARGET, { recursive: true, force: true });
+fs.cpSync(SOURCE, TARGET, { recursive: true });
+console.log('Published apps/playable -> docs/apps/playable');

@@ -47,10 +47,10 @@ Aquarium/
 │   │   ├── src/           # game.js (Phaser 3 Mukbang state machine)
 │   │   ├── tools/         # process-sprites.js, validate-atlases.js
 │   │   └── build.js       # Inlines & syncs to docs/apps/idle-rpg/index.html
-│   ├── playable/          # Interactive Device Simulator & Anti-Ripping Previewer
-│   │   ├── config.js      # Catalog of playable builds & categories
-│   │   ├── script.js      # GameListManager & Security Shield (anti-F12 / right-click)
-│   │   └── index.html     # Device mockups (iPhone, iPad, Android) with iframe runner
+│   ├── playable/          # Playable ad test bench (source; docs copy via npm run sync:playable)
+│   │   ├── config.js      # Catalog of playable builds, per-game colours
+│   │   ├── app/           # devices.js, bridge.js (runs inside the ad), phone.js, main.js
+│   │   └── index.html     # Colour strips (play), device shelf (test), stacked bands on phones
 │   └── shared/            # Reusable modules across all games
 │       └── soft-lure.js   # SoftLureController (exponential damping input follower)
 ├── docs/                  # GitHub Pages publication root (Portfolio landing & demos)
@@ -111,7 +111,7 @@ node tools/build-pages.js shaikowannasleep
 | **Abyssal Dive** | `apps/abyssal-dive/src/*.js` | `apps/abyssal-dive/dist/index.html` | `docs/apps/abyssal-dive/index.html` | Single file, base64 sprites, < 150 KB |
 | **Lumen Playable** | `apps/lumen-playable/src/*.js` | `apps/lumen-playable/dist/index.html` | `docs/apps/lumen-playable/index.html` | Single file, ad network compliant, < 120 KB |
 | **Idle RPG** | `apps/idle-rpg/src/game.js` | `apps/idle-rpg/dist/index.html` | `docs/apps/idle-rpg/index.html` | Self-contained HTML with inlined assets |
-| **Playable Hub** | `apps/playable/*` | `apps/playable/index.html` | Portfolio Hub tool | Device previewer with Anti-Ripping Shield |
+| **Playable Hub** | `apps/playable/*` | `docs/apps/playable/*` | Portfolio Hub tool | Run `sync:playable` after edits; `test:playable` guards it; Anti-Ripping Shield |
 
 ---
 
