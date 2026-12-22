@@ -1,27 +1,38 @@
-# Dung / Lab — Portfolio design system
+# Portfolio: how the motion site works
 
-## Intent
-A work-first portfolio for a Unity developer / playable ads engineer. Visitors should discover live work in one scroll, learn the engineer's specialties, and reach a real contact address. The aquarium is the visual signature, not a replacement for navigation.
+The page is one continuous film told by a shoal of 3D clownfish. They spell words, look at the pointer, and swim round the text. Before each project they draw its picture, then burst apart to show the footage. A clownfish stripe wipes from one colour field to the next, with a large fish riding it in front of the page.
 
-## Information architecture / user journey
-1. Hero: who, what, primary Explore Work action; live Aquarium entry point.
-2. Work: four real, locally published demos; filter by experiments / games / playable ads. All project actions resolve to the existing GitHub Pages output.
-3. About: short first-person introduction grounded in the public GitHub profile.
-4. Expertise: Game Development, Playable Ads, Creative Systems with technologies.
-5. Contact: email + GitHub + LinkedIn; no fake form or unverifiable counters.
+## Files
+| File | Job |
+| --- | --- |
+| `docs/index.html` | All copy, links and scene order |
+| `docs/assets/site/style.css` | Layout, type, fallback fields |
+| `docs/assets/site/fish3d.js` | The clownfish: mesh, light and drawing. No model file, no texture |
+| `docs/assets/site/icons.js` | The picture each project opens with |
+| `docs/assets/site/school.js` | How the shoal moves; no drawing in here |
+| `docs/assets/site/stage.js` | Colour fields, stripe, shadows, camera, and the large fish in front |
+| `docs/assets/site/sound.js` | Music and effects, made with Web Audio. No audio files |
+| `docs/assets/site/main.js` | Scroll direction, palettes, camera moves, film mode, controls |
+| `docs/assets/site/feed.js` | The playable inside the phone |
+| `docs/assets/site/media/` | Recordings of the real builds, about 1.7 MB |
+| `docs/assets/site/fonts/` | Anybody and Be Vietnam Pro (OFL), self-hosted |
 
-## Visual language
-- Deep marine background `#07151e`, lime highlight `#d9ef68`, muted teal surfaces, dense editorial headings. Alternate light palette via CSS variables on `html[data-theme=light]`.
-- Large typography, tight tracking, numbered section labels, monospace metadata, crisp outlines, expressive gradients and an actual generated Aquarium SVG.
-- System fonts, no tracking scripts, no remote font dependencies. Static HTML/CSS/JS; the existing game build and Pages workflow remain intact.
+## Editing
+- **Copy and links:** edit `index.html`. No build step.
+- **A word spelled by fish:** `data-word` on `.slot`; `data-tall` is the stacked version for upright screens, with `/` for a new line. `|` separates words that follow each other while the scene is pinned.
+- **A new scene:** add a `<section data-field="…">` with a `.stage`. Add `pin` and `data-len` (in screen heights) to hold it while it plays, and `data-film` for its seconds in film mode.
+- **A project's picture:** `data-icon` names a drawing in `icons.js`, made on a 160 × 100 board. Fish take the colour of the spot they land on, so use few, flat colours.
+- **Music:** `data-energy` from 1 (pads only) to 3 (full band) sets the arrangement of a scene in film mode. The score runs at 120 beats a minute, so keep `data-film` odd: with the one-second cut, every scene then lands on a bar.
+- **A new colour field:** add it to `FIELDS` in `main.js` (field, then four fish colours; the first is the striped one) and to the `[data-field]` rules in `style.css`.
+- **Text that fish must avoid:** add `data-dry`.
 
-## Interaction and accessibility
-- Theme button persists the choice in localStorage, but works if storage is blocked. Native links/buttons, visible keyboard focus, skip link, descriptive alt text and accessible mobile menu state.
-- Project filters reflect state using `aria-pressed` and hide nonmatching projects. `prefers-reduced-motion` disables motion. Responsive layout at 1100 / 760 / 440px.
-- No claim of WCAG audit: test keyboard, contrast and screen readers before announcing compliance.
+## Rules it keeps
+- No third-party request, and it opens from `file://`.
+- The swim loop works on typed arrays and allocates nothing. Neighbours come from a uniform grid, seven at most.
+- Sound is off until the visitor turns it on or starts the film.
+- On a slow GPU the page lowers its resolution first, then drops the shadows.
+- `prefers-reduced-motion` and the Pause button both stop everything. Without WebGL2 or JavaScript the page is plain type on flat colour.
+- The site folder stays under 5 MB; `npm run test:portfolio` checks it.
 
-## Content editing
-Edit copy and project links in `docs/index.html`, tokens/components in `docs/assets/portfolio.css`, interactions in `docs/assets/portfolio.js`. The email is `dungvd01@horusvn.com`; confirm it and the availability wording before public release. Update project count if adding a card. Existing demos are untouched. The aquarium SVG is rebuilt by the existing Pages pipeline. `npm run build:all` writes application `dist/` files; use the Pages workflow to copy them into `docs/apps/`.
-
-## Delivery pipeline
-`npm run build:all` builds existing playable artifacts and installs locked Phaser dependencies for the restaurant app; `npm run test:ci` checks demos and the portfolio's published paths. `.github/workflows/pages.yml` rebuilds Aquarium and all demos, runs the checks, then deploys `docs/` to GitHub Pages on pushes to `main` or manual dispatch. In the repository's Settings → Pages, configure source **GitHub Actions**. No deploy without GitHub permissions and pushing to remote.
+## Checks
+`npm run test:portfolio` checks links, palettes, SEO and size. `npm run serve`, then `npm run test:portfolio:visual`, walks every scene at nine screen setups and fails on errors, sideways scroll or text that does not fit.
