@@ -3,30 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1620">
-  <meta name="description" content="Văn Đình Dũng (DinDun) — Playable Ads &amp; Unity Engineer specializing in WebGL, Luna, Cocos Creator, and zero-GC interactive game experiences.">
+  <title>Văn Đình Dũng, playable ads and Unity developer</title>
+  <meta name="description" content="Portfolio of Văn Đình Dũng (DinDun), a playable ads and Unity developer in Hanoi, told as a motion graphic by a shoal of fish.">
+  <meta name="theme-color" content="#ff5a1f">
   <link rel="canonical" href="https://shaikowannasleep.github.io/Aquarium/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Văn Đình Dũng (DinDun) — Playable Ads &amp; Unity Developer">
-  <meta property="og:description" content="Deep Ocean Portfolio: High-performance Playable Ads, Unity Luna/WebGL, Cocos Creator, and living interactive simulations.">
+  <meta property="og:title" content="Văn Đình Dũng, playable ads and Unity developer">
+  <meta property="og:description" content="A portfolio told as a motion graphic: a shoal of fish that spells, scatters and leads you through the work.">
   <meta property="og:url" content="https://shaikowannasleep.github.io/Aquarium/">
-  <meta property="og:image" content="https://shaikowannasleep.github.io/Aquarium/assets/projects/idle-rpg.png">
-  <meta property="og:image:alt" content="Văn Đình Dũng (DinDun) — Playable Ads &amp; Unity Developer Portfolio">
+  <meta property="og:image" content="https://shaikowannasleep.github.io/Aquarium/assets/site/media/share.jpg">
+  <meta property="og:image:alt" content="The name Dũng spelled by a shoal of fish on an orange field">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Văn Đình Dũng (DinDun) — Playable Ads &amp; Unity Developer">
-  <meta name="twitter:description" content="Portfolio of Văn Đình Dũng: Playable Ads Developer &amp; Unity Engineer specializing in Luna, Cocos Creator, WebGL and zero-GC engines.">
-  <meta name="twitter:image" content="https://shaikowannasleep.github.io/Aquarium/assets/projects/idle-rpg.png">
-  <title>Văn Đình Dũng (DinDun) — Playable Ads &amp; Unity Engineer</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/portfolio.css?v=20261031b">
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "./vendor/three.module.js"
-    }
-  }
-  </script>
-  <script type="module" src="assets/ocean-bg.js?v=20261031"></script>
+  <link rel="preload" href="assets/site/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site/style.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,1245 +26,219 @@
     "jobTitle": "Playable Ads Developer & Unity Engineer",
     "url": "https://shaikowannasleep.github.io/Aquarium/",
     "email": "vandinhdung.work@gmail.com",
-    "sameAs": [
-      "https://github.com/shaikowannasleep",
-      "https://www.linkedin.com/in/dinhdungvan/"
-    ],
+    "sameAs": ["https://github.com/shaikowannasleep", "https://www.linkedin.com/in/dinhdungvan/"],
     "alumniOf": "Hanoi University of Science and Technology",
-    "knowsAbout": ["Unity", "Playable Ads", "WebGL", "Cocos Creator", "C#", "TypeScript", "Luna", "Zero-GC Optimization"]
+    "knowsAbout": ["Unity", "Playable Ads", "WebGL", "Cocos Creator", "C#", "TypeScript", "Luna"]
   }
   </script>
-  <script src="assets/portfolio.js?v=20261031" defer></script>
-  <script src="assets/aquarium25d.js" defer></script>
 </head>
 <body id="top">
-  <a class="skip-link" href="#main">Skip to subsea operations</a>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="school" aria-hidden="true"></canvas>
 
-  <!-- Three.js deep-sea background (assets/ocean-bg.js). CSS gradient on <html> is the fallback. -->
-  <div class="ocean-backdrop-wrapper" aria-hidden="true">
-    <canvas id="ocean-bg"></canvas>
-  </div>
-
-  <!-- Subsea Operations Cockpit Header -->
-  <header class="subsea-header" role="banner">
-    <div class="subsea-hud-bar">
-      <div class="hud-telemetry" aria-label="Ocean telemetry data">
-        <span class="hud-item"><span class="hud-dot live-blink"></span> DEPTH: <strong id="hud-depth-display">0m</strong></span>
-        <span class="hud-item hud-hide-sm">PRESSURE: <strong id="hud-pressure-display">1.0 ATM</strong></span>
-        <span class="hud-item hud-hide-md">WATER TEMP: <strong>4.2°C</strong></span>
-        <span class="hud-item hud-highlight"><span class="hud-icon">⚡</span> HOT LOOP: <strong>ZERO GC</strong></span>
-      </div>
-      <div class="hud-actions">
-        <button id="audio-toggle-btn" class="hud-btn hud-audio-btn" type="button" aria-label="Toggle ocean audio ambience" title="Toggle Hydrophone Ambient Sound">
-          <span class="audio-wave-icon" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </span>
-          <span class="audio-btn-label">HYDROPHONE: OFF</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="subsea-navbar-main">
-      <a class="subsea-brand" href="#top" aria-label="DinDun Subsea Command back to surface">
-        <div class="brand-crest">
-          <span class="crest-compass" aria-hidden="true"></span>
-          <img src="assets/avatar.png" alt="DinDun Avatar" class="crest-avatar-img">
-        </div>
-        <div class="brand-text">
-          <span class="brand-callsign">DINDUN <span>/ VĂN ĐÌNH DŨNG</span></span>
-          <span class="brand-role">PLAYABLE ADS &amp; UNITY SPECIALIST</span>
-        </div>
-      </a>
-
-      <nav class="subsea-nav" id="subsea-nav" aria-label="Main subsea navigation">
-        <a href="#about" class="subsea-nav-link" data-nav="about"><span class="nav-depth">00</span> Command</a>
-        <a href="#experience" class="subsea-nav-link" data-nav="experience"><span class="nav-depth">01</span> Experience</a>
-        <a href="#education" class="subsea-nav-link" data-nav="education"><span class="nav-depth">02</span> Education</a>
-        <a href="#work" class="subsea-nav-link" data-nav="work"><span class="nav-depth">03</span> Projects</a>
-        <a href="apps/playable/" class="subsea-nav-link" data-nav="playable"><span class="nav-depth">⚡</span> Playables</a>
-        <a href="#skills" class="subsea-nav-link" data-nav="skills"><span class="nav-depth">04</span> Skills</a>
-        <a href="#dive" class="subsea-nav-link" data-nav="dive"><span class="nav-depth">05</span> Aquarium</a>
-        <a href="#contact" class="subsea-nav-link" data-nav="contact"><span class="nav-depth">06</span> Contact</a>
-      </nav>
-
-      <div class="subsea-header-cta">
-        <a class="btn-ocean-glow" href="assets/VanDinhDung_CV.pdf" download="VanDinhDung_PlayableAdsDeveloper_CV.pdf" aria-label="Download Van Dinh Dung CV PDF">
-          <span class="btn-spark" aria-hidden="true"></span>
-          <span class="cta-label">DOWNLOAD CV (PDF) ↗</span><span class="cta-short" aria-hidden="true">CV ↗</span>
-        </a>
-        <button class="subsea-menu-toggle" type="button" aria-label="Open subsea navigation menu" aria-controls="subsea-nav" aria-expanded="false">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
+  <header>
+    <a class="brand" href="#top"><img src="assets/avatar.png" alt="" width="32" height="32"><span lang="vi">Văn Đình Dũng</span></a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#path" class="wide-only">Path</a>
+      <a href="#skills" class="wide-only">Skills</a>
+      <a href="#contact">Contact</a>
+      <a href="assets/VanDinhDung_CV.pdf" target="_blank" rel="noopener">CV</a>
+    </nav>
   </header>
 
-  <main id="main" class="subsea-main-deck">
-    <!-- SECTION 00: COMMAND POD / RECRUITER DASHBOARD -->
-    <section class="section command-section" id="about" aria-labelledby="command-heading">
-      <div class="subsea-deck-grid">
-        <!-- Profile Capsule -->
-        <aside class="command-pod" aria-label="Engineer Profile Capsule">
-          <div class="pod-radar-scanner" aria-hidden="true"></div>
-          
-          <div class="profile-avatar-capsule">
-            <a href="https://github.com/shaikowannasleep" target="_blank" rel="noopener noreferrer" class="avatar-bioluminescence avatar-profile-link" title="Visit GitHub Profile (@shaikowannasleep)">
-              <div class="avatar-ring-pulse"></div>
-              <div class="avatar-bubble-field" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
-              </div>
-              <img src="assets/avatar.png" alt="Văn Đình Dũng (DinDun) — GitHub Profile" class="avatar-portrait-img">
-              <span class="avatar-github-badge" title="GitHub Profile: shaikowannasleep">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-              </span>
-            </a>
-            <div class="avatar-status-pill">
-              <span class="pulse-indicator"></span>
-              <span>AVAILABLE FOR HIRE</span>
-            </div>
-          </div>
+  <div class="deck" role="group" aria-label="Motion controls">
+    <button id="film" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>Play the film</span></button>
+    <button id="still" type="button" aria-pressed="false">Pause motion</button>
+  </div>
 
-          <div class="profile-identity">
-            <h1 class="profile-title-name" id="command-heading">Văn Đình Dũng</h1>
-            <div class="profile-callsign-tag">“DinDun” · Unity &amp; Playable Ads Developer</div>
-            <div class="profile-coordinates">
-              <span class="coord-icon">📍</span> Hanoi Capital Region, Vietnam
-            </div>
-          </div>
+  <main id="main">
+    <section class="hero" data-field="coral" data-film="4.5">
+      <div class="stage">
+        <div class="slot" data-word="DŨNG" data-tall="DŨ/NG" aria-hidden="true"></div>
+        <div class="hero-text" data-dry>
+          <h1><span lang="vi">Văn Đình Dũng</span> makes ads you can play.</h1>
+          <p>Playable ads and Unity developer in Hanoi. I build in Unity Luna, LunaX and Cocos Creator.</p>
+        </div>
+      </div>
+    </section>
 
-          <p class="profile-executive-summary">
-            Passionate Game Developer with hands-on experience in <strong>Cocos 2D/3D</strong> and <strong>4+ years</strong> developing games with <strong>Unity (Luna / WebGL / LunaX)</strong>. Delivered 12+ production playable ads &amp; game features, achieving stable 60 FPS across low-end mobile devices and reaching 100K+ player engagements. Specialized in strict budget delivery (≤ 5MB), code-driven animations, zero GC hot loops, and responsive casual game systems.
-          </p>
+    <section class="squeeze pin" id="about" data-field="white" data-len="2.6" data-film="4">
+      <div class="stage">
+        <h2 id="squeeze"><span>Don’t</span> <span>watch.</span> <span>Play.</span></h2>
+      </div>
+    </section>
 
-          <div class="profile-key-contacts">
-            <button class="contact-pill contact-email email-reveal-btn" type="button" aria-expanded="false" title="Click to copy email">
-              <span class="pill-icon">✉</span>
-              <span class="email-reveal-text">vandinhdung.work@gmail.com</span>
-            </button>
-            <a class="contact-pill contact-linkedin" href="https://www.linkedin.com/in/dinhdungvan/" target="_blank" rel="noopener noreferrer" title="LinkedIn Profile">
-              <span class="pill-icon">🔗</span> linkedin.com/in/dinhdungvan
-            </a>
-          </div>
-
-          <div class="command-actions-deck">
-            <a class="btn-action-primary" href="assets/VanDinhDung_CV.pdf" download="VanDinhDung_PlayableAdsDeveloper_CV.pdf" aria-label="Download CV PDF">
-              <span>DOWNLOAD CV ↗</span>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </a>
-            <div class="action-btn-row">
-              <a class="btn-action-ghost" href="https://www.linkedin.com/in/dinhdungvan/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 1 0 0-3.28 1.64 1.64 0 0 0 0 3.28m1.4 9.74v-8.37H5.06v8.37h2.8z"/></svg>
-                LinkedIn
-              </a>
-              <a class="btn-action-ghost" href="https://github.com/shaikowannasleep" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-                GitHub
-              </a>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Command Telemetry & Live Experiment Viewport -->
-        <div class="command-deck-overview">
-          <!-- Metric Badges Grid -->
-          <div class="telemetry-bento-grid">
-            <div class="telemetry-card card-glow-cyan">
-              <div class="telemetry-icon-wrap">
-                <span class="telemetry-chip-icon">🎮</span>
-                <span class="telemetry-badge">PROVEN EXP</span>
-              </div>
-              <div class="telemetry-value">4+ <span class="val-unit">YRS</span></div>
-              <div class="telemetry-label">Unity &amp; Game Engineering</div>
-              <div class="telemetry-sub">C# · Cocos Creator · Luna WebGL · Physics</div>
-            </div>
-
-            <div class="telemetry-card card-glow-seafoam">
-              <div class="telemetry-icon-wrap">
-                <span class="telemetry-chip-icon">⚡</span>
-                <span class="telemetry-badge">PERFORMANCE</span>
-              </div>
-              <div class="telemetry-value">≤ 5 <span class="val-unit">MB</span></div>
-              <div class="telemetry-label">Aggressive Build Budget</div>
-              <div class="telemetry-sub">Instant loading · Zero GC in Game Loop</div>
-            </div>
-
-            <div class="telemetry-card card-glow-blue">
-              <div class="telemetry-icon-wrap">
-                <span class="telemetry-chip-icon">🌊</span>
-                <span class="telemetry-badge">AD NETWORKS</span>
-              </div>
-              <div class="telemetry-value">Multi <span class="val-unit">NET</span></div>
-              <div class="telemetry-label">Ad Network Compliance</div>
-              <div class="telemetry-sub">AppLovin · Mintegral · Unity Ads · IronSource</div>
-            </div>
-
-            <div class="telemetry-card card-glow-purple">
-              <div class="telemetry-icon-wrap">
-                <img src="assets/hust_logo.svg" alt="HUST Logo" class="telemetry-hust-logo">
-                <span class="telemetry-badge">ACADEMIC</span>
-              </div>
-              <div class="telemetry-value">HUST <span class="val-unit">BÁCH KHOA</span></div>
-              <div class="telemetry-label">Đại học Bách Khoa Hà Nội</div>
-              <div class="telemetry-sub">Information Technology · Software Engineering</div>
-            </div>
-          </div>
-
-          <!-- Live Interactive Experiment Viewport (Aquarium) -->
-          <div class="abyssal-radar-viewport">
-            <div class="radar-viewport-header">
-              <div class="radar-indicator">
-                <span class="sonar-beacon"></span>
-                <span>LIVE TANK // 2.5D SIMULATION</span>
-              </div>
-              <div class="radar-coordinates">SECTOR 01 / BOIDS FLOCKING</div>
-            </div>
-            
-            <div class="radar-screen-frame tank-25d-frame" data-aquarium-25d>
-              <a href="apps/aquarium/" class="radar-screen-link" aria-label="Launch interactive Aquarium simulation">
-                <canvas class="aquarium-25d" aria-hidden="true"></canvas>
-                <img src="apps/aquarium/aquarium.svg" alt="Live interactive Aquarium simulation generated from GitHub repositories" class="radar-svg-display tank-25d-fallback" loading="lazy">
-                <div class="radar-interactive-prompt">
-                  <span class="prompt-pulse-dot"></span>
-                  <span>CLICK TO DIVE INTO LIVE AQUARIUM SIMULATION ↗</span>
-                </div>
-              </a>
-            </div>
-
-            <div class="radar-viewport-footer">
-              <div class="radar-meta-item">
-                <span class="meta-label">ECOSYSTEM:</span>
-                <span class="meta-val">3D Boids Flocking · Perspective Canvas · Zero Dependencies</span>
-              </div>
-              <div class="radar-meta-item">
-                <span class="meta-label">PHILOSOPHY:</span>
-                <span class="meta-val">“Giving simple rules enough room to become something surprising.”</span>
-              </div>
+    <section class="playable" data-field="blue" data-film="4">
+      <div class="stage">
+        <div class="playable-text" data-dry>
+          <h2>Here is one. Tap the water.</h2>
+          <p>A playable ad is a small game that runs inside an ad slot. It has a few seconds to teach itself, a few megabytes to live in, and one button at the end.</p>
+          <p>The phone in the middle runs a real one, written for this page. The two beside it are recordings of builds you can open.</p>
+          <a class="button" href="apps/playable/">Open the playable hub</a>
+        </div>
+        <div class="phones">
+          <a class="phone side left" href="apps/playable/playable/category/stage-6-applovin/v1.html" aria-label="Open Treasure Tycoon, AppLovin build">
+            <video src="assets/site/media/gold-grinder.mp4" poster="assets/site/media/gold-grinder.jpg" muted loop playsinline preload="none"></video>
+          </a>
+          <a class="phone side right" href="apps/playable/playable/category/sandbus-applovin/v1.html" aria-label="Open Sandbus, AppLovin build">
+            <video src="assets/site/media/sandbus.mp4" poster="assets/site/media/sandbus.jpg" muted loop playsinline preload="none"></video>
+          </a>
+          <div class="phone main" id="feed">
+            <canvas tabindex="0" role="button" aria-label="Feeding game. Tap, or press space, to drop food for the fish."></canvas>
+            <div class="feed-top"><b>Feed the school</b><div class="meter"><i></i></div></div>
+            <div class="feed-end" hidden>
+              <strong>All fed.</strong>
+              <p>That was a playable ad. This is where the install button goes.</p>
+              <a class="button" href="#contact">Hire the developer</a>
+              <button type="button">Play again</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- OCEANIC MARQUEE TICKER -->
-    <div class="ocean-ticker" aria-label="Core Engineering Disciplines">
-      <div class="ocean-ticker-track" aria-hidden="true">
-        <span>UNITY LUNA &amp; LUNAX</span> <span class="ticker-star">✦</span>
-        <span>≤ 5MB PLAYABLE ADS</span> <span class="ticker-star">✦</span>
-        <span>ZERO GC HOT LOOP</span> <span class="ticker-star">✦</span>
-        <span>COCOS CREATOR 2D &amp; 3D</span> <span class="ticker-star">✦</span>
-        <span>CODE-DRIVEN ANIMATIONS</span> <span class="ticker-star">✦</span>
-        <span>BOIDS FLOCKING &amp; FLOW FIELDS</span> <span class="ticker-star">✦</span>
-        <span>OBJECT POOLING &amp; STATE PATTERN</span> <span class="ticker-star">✦</span>
-        <span>APPLOVIN &amp; MINTEGRAL AD NETWORKS</span> <span class="ticker-star">✦</span>
-        <span>UNITY LUNA &amp; LUNAX</span> <span class="ticker-star">✦</span>
-        <span>≤ 5MB PLAYABLE ADS</span> <span class="ticker-star">✦</span>
-        <span>ZERO GC HOT LOOP</span> <span class="ticker-star">✦</span>
-        <span>COCOS CREATOR 2D &amp; 3D</span> <span class="ticker-star">✦</span>
-      </div>
+    <div id="work">
+      <section class="project pin" data-field="teal" data-len="1.7" data-film="3.2">
+        <div class="stage">
+          <h2 data-wide data-dry>Aquarium</h2>
+          <a class="frame" href="apps/aquarium/" aria-label="Open Aquarium"><video src="assets/site/media/aquarium.mp4" poster="assets/site/media/aquarium.jpg" muted loop playsinline preload="none"></video></a>
+          <div class="notes" data-dry>
+            <p>A GitHub profile turned into a reef. Each repository swims as a fish, and no path is scripted: the shoal comes out of three local rules.</p>
+            <p class="made">Three.js, boids, Node.js, SVG with SMIL</p>
+            <a class="button" href="apps/aquarium/">Open Aquarium</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="project pin flip" data-field="forest" data-len="1.7" data-film="3.2">
+        <div class="stage">
+          <h2 data-wide data-dry>Idle RPG</h2>
+          <a class="frame" href="apps/idle-rpg/" aria-label="Play Idle RPG"><video src="assets/site/media/idle-rpg.mp4" poster="assets/site/media/idle-rpg.jpg" muted loop playsinline preload="none"></video></a>
+          <div class="notes" data-dry>
+            <p>A 3D idle playable. Tap to move, craft weapons, arm the soldiers, and hold the wall against the boss.</p>
+            <p class="made">Three.js, one self-contained HTML file</p>
+            <a class="button" href="apps/idle-rpg/">Play Idle RPG</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="project pin" data-field="navy" data-len="1.7" data-film="3.2">
+        <div class="stage">
+          <h2 data-wide data-dry>Abyssal Dive</h2>
+          <a class="frame" href="apps/abyssal-dive/" aria-label="Play Abyssal Dive"><video src="assets/site/media/abyssal-dive.mp4" poster="assets/site/media/abyssal-dive.jpg" muted loop playsinline preload="none"></video></a>
+          <div class="notes" data-dry>
+            <p>You hold a lamp and the school follows the light. Shine it at the hunter to dazzle it, and get your fish to shelter.</p>
+            <p class="made">Canvas, flow-field pathfinding, seeded levels</p>
+            <a class="button" href="apps/abyssal-dive/">Play Abyssal Dive</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="project pin flip" data-field="pink" data-len="1.7" data-film="3.2">
+        <div class="stage">
+          <h2 data-wide data-dry>Sticker Room</h2>
+          <a class="frame drift" href="https://shaikowannasleep.github.io/sticker-room/" target="_blank" rel="noopener" aria-label="Play Sticker Room"><img src="assets/site/media/sticker-room.jpg" alt="A pink 3D bedroom filled with stickers and toys" loading="lazy" width="800" height="500"></a>
+          <div class="notes" data-dry>
+            <p>Unpack the boxes and decorate. Ten rooms with three stages each, a Zen mode, and graphics that adjust to the phone.</p>
+            <p class="made">Three.js, Jolt Physics, about 36 draw calls</p>
+            <a class="button" href="https://shaikowannasleep.github.io/sticker-room/" target="_blank" rel="noopener">Play Sticker Room</a>
+            <a class="plain" href="https://github.com/shaikowannasleep/sticker-room" target="_blank" rel="noopener">Source</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="project pin" data-field="crimson" data-len="1.7" data-film="3.2">
+        <div class="stage">
+          <h2 data-wide data-dry>TGSH Wiki</h2>
+          <a class="frame drift" href="https://tgsh-wiki.vercel.app/" target="_blank" rel="noopener" aria-label="Open TGSH Wiki"><img src="assets/site/media/webwiki.jpg" alt="Wiki home page with a painted hero split between blue and red" loading="lazy" width="800" height="500"></a>
+          <div class="notes" data-dry>
+            <p>A Vietnamese wiki and studio tools for Soul Land: Awakening World. Look up soul rings and bones, build a team, crop with OCR.</p>
+            <p class="made">Node.js, Vercel functions, Postgres</p>
+            <a class="button" href="https://tgsh-wiki.vercel.app/" target="_blank" rel="noopener">Open the wiki</a>
+            <a class="plain" href="https://github.com/shaikowannasleep/WebWiki" target="_blank" rel="noopener">Source</a>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- SECTION 01: LOGBOOK / WORK EXPERIENCE -->
-    <section class="section experience-section" id="experience" aria-labelledby="experience-heading">
-      <div class="section-badge-header">
-        <span class="section-sonar-num">01 / EXPERIENCE</span>
-        <div class="section-title-wrap">
-          <h2 id="experience-heading" class="section-main-heading">Work <em>Experience.</em></h2>
-          <p class="section-subtext">Commercial production and rigorous optimization across leading mobile playable engines.</p>
-        </div>
-      </div>
-
-      <div class="experience-timeline">
-        <!-- Role 1: Freelance Playable Ads Dev -->
-        <article class="timeline-station station-current">
-          <div class="station-marker">
-            <span class="marker-core"></span>
-            <span class="marker-wave"></span>
-          </div>
-          <div class="station-glass-card">
-            <div class="station-header">
-              <div class="station-role-title">
-                <h3>Playable Ads Developer <span class="station-type-tag">Parallel Freelance &amp; Indie</span></h3>
-                <div class="station-company-name">Independent Game &amp; Ad Tech Production</div>
-              </div>
-              <div class="station-meta-badge">
-                <span class="station-period">Dec 2024 — Present (Parallel)</span>
-                <span class="station-location">Hanoi Capital Region</span>
-              </div>
-            </div>
-            <p class="station-summary">
-              Specializing in high-performance Playable Ads and lightweight HTML5 games with Unity (Luna / WebGL / LunaX) and Cocos Creator (independent contracts running in parallel with studio engagements).
-            </p>
-            <ul class="station-highlights">
-              <li><strong>Code-driven animations &amp; tweens:</strong> Minimized Animator overhead to achieve stable 60 FPS on low-end mobile devices.</li>
-              <li><strong>Extreme budget optimization:</strong> Compressed assets and stripped redundant runtime metadata for strict <strong>≤ 5MB</strong> network delivery.</li>
-              <li><strong>Robust architectural patterns:</strong> Built decoupled state machines, Object Pooling, and VVP structures for high iteration speed.</li>
-            </ul>
-            <div class="station-tech-stack">
-              <span class="tech-pill">Unity Luna</span>
-              <span class="tech-pill">LunaX</span>
-              <span class="tech-pill">Cocos Creator</span>
-              <span class="tech-pill">WebGL</span>
-              <span class="tech-pill">C#</span>
-              <span class="tech-pill">TypeScript</span>
-              <span class="tech-pill">Object Pooling</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Role 2: Horus Productions -->
-        <article class="timeline-station">
-          <div class="station-marker">
-            <span class="marker-core"></span>
-          </div>
-          <div class="station-glass-card">
-            <div class="station-header">
-              <div class="station-role-title">
-                <h3>Playable Ads Developer</h3>
-                <div class="station-company-name">Horus Productions</div>
-              </div>
-              <div class="station-meta-badge">
-                <span class="station-period">Oct 2025 — Feb 2026</span>
-                <span class="station-location">Hanoi, Vietnam</span>
-              </div>
-            </div>
-            <p class="station-summary">
-              Developed and optimized interactive Playable Ads for international mobile game advertising campaigns (Puzzle, Hybrid Casual).
-            </p>
-            <ul class="station-highlights">
-              <li>Engineered interactive gameplay loops using <strong>Unity Luna and LunaX</strong>, compiling WebGL with zero GC allocation in hot update loops.</li>
-              <li>Tuned tactile physics mechanics (conveyors, coins, particle FX) ensuring exact parity with master game behavior.</li>
-              <li>Validated ad network compliance across ironSource, AppLovin, and Mintegral platforms.</li>
-            </ul>
-            <div class="station-tech-stack">
-              <span class="tech-pill">Unity Luna</span>
-              <span class="tech-pill">LunaX WebGL</span>
-              <span class="tech-pill">C# 7.0</span>
-              <span class="tech-pill">Physics Mechanics</span>
-              <span class="tech-pill">Zero GC Hot Path</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Role 3: Pixon Game Studio -->
-        <article class="timeline-station">
-          <div class="station-marker">
-            <span class="marker-core"></span>
-          </div>
-          <div class="station-glass-card">
-            <div class="station-header">
-              <div class="station-role-title">
-                <h3>Playable Ads Developer Intern</h3>
-                <div class="station-company-name">Pixon Game Studio (FTP Adtrue)</div>
-              </div>
-              <div class="station-meta-badge">
-                <span class="station-period">Mar 2025 — Jun 2025</span>
-                <span class="station-location">Hanoi Capital Region</span>
-              </div>
-            </div>
-            <p class="station-summary">
-              Built, scaled, and optimized high-conversion interactive 2D and 3D Playable Ads for global mobile user acquisition.
-            </p>
-            <ul class="station-highlights">
-              <li>Authored interactive ad versions utilizing <strong>Cocos 2D and 3D</strong> tailored for AppLovin and Mintegral networks.</li>
-              <li>Engineered smooth responsive UI layouts adapting instantaneously across portrait and landscape viewports.</li>
-              <li>Refined asset compression pipelines to meet strict publisher size limits.</li>
-            </ul>
-            <div class="station-tech-stack">
-              <span class="tech-pill">Cocos Creator 2D/3D</span>
-              <span class="tech-pill">TypeScript</span>
-              <span class="tech-pill">AppLovin</span>
-              <span class="tech-pill">Mintegral</span>
-              <span class="tech-pill">HTML5 Canvas</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Role 4: DevFast Technology -->
-        <article class="timeline-station">
-          <div class="station-marker">
-            <span class="marker-core"></span>
-          </div>
-          <div class="station-glass-card">
-            <div class="station-header">
-              <div class="station-role-title">
-                <h3>Intern Unity Developer</h3>
-                <div class="station-company-name">DevFast Technology</div>
-              </div>
-              <div class="station-meta-badge">
-                <span class="station-period">Aug 2024 — Dec 2024</span>
-                <span class="station-location">Hanoi Capital Region</span>
-              </div>
-            </div>
-            <p class="station-summary">
-              Contributed to multi-genre game production, tooling, and backend API integration within a professional agile game development studio.
-            </p>
-            <ul class="station-highlights">
-              <li>Collaborated smoothly in cross-functional pods with Game Designers, 2D/3D Artists, and Lead Developers using Horenso methodology.</li>
-              <li>Developed in-game UI components and integrated client-server REST APIs.</li>
-              <li>Architected an in-house custom <strong>Map Spawner Tool</strong> in Unity Editor; rebuilt core mechanics for <em>Tank Battle Hero</em>.</li>
-            </ul>
-            <div class="station-tech-stack">
-              <span class="tech-pill">Unity Engine</span>
-              <span class="tech-pill">C#</span>
-              <span class="tech-pill">Editor Tooling</span>
-              <span class="tech-pill">Game APIs</span>
-              <span class="tech-pill">UI Design</span>
-            </div>
-          </div>
-        </article>
-
-        <!-- Role 5: Independent Unity Engineering -->
-        <article class="timeline-station">
-          <div class="station-marker">
-            <span class="marker-core"></span>
-          </div>
-          <div class="station-glass-card">
-            <div class="station-header">
-              <div class="station-role-title">
-                <h3>Indie Game &amp; Systems Developer</h3>
-                <div class="station-company-name">Personal Indie Projects &amp; Systems Research</div>
-              </div>
-              <div class="station-meta-badge">
-                <span class="station-period">Apr 2022 — Dec 2024 (Foundation)</span>
-                <span class="station-location">Hanoi, Vietnam</span>
-              </div>
-            </div>
-            <p class="station-summary">
-              Built foundational game mechanics and core systems: 2D physics simulations with custom object pooling, 3D RPG prototypes with raycast interaction, and responsive input engines.
-            </p>
-            <div class="station-tech-stack">
-              <span class="tech-pill">Unity 2D/3D</span>
-              <span class="tech-pill">Raycasting UI</span>
-              <span class="tech-pill">Object Pooling</span>
-              <span class="tech-pill">Simulation Logic</span>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- SECTION 02: ACADEMY / EDUCATION & AWARDS -->
-    <section class="section education-section" id="education" aria-labelledby="education-heading">
-      <div class="section-badge-header">
-        <span class="section-sonar-num">02 / EDUCATION</span>
-        <div class="section-title-wrap">
-          <h2 id="education-heading" class="section-main-heading">Education &amp; <em>Honors.</em></h2>
-          <p class="section-subtext">Rigorous university computer science foundations and proven competition accolades.</p>
-        </div>
-      </div>
-
-      <div class="education-deck-grid">
-        <!-- Education Card 1: HUST Degree -->
-        <div class="edu-card edu-card-hust">
-          <div class="edu-card-top">
-            <div class="edu-institution-badge edu-badge-hust">
-              <img src="assets/hust_logo.svg" alt="HUST" class="edu-hust-badge-icon">
-              <span>HUST DEGREE</span>
-            </div>
-            <span class="edu-years">Graduation 2025</span>
-          </div>
-          <div class="edu-school-title-row">
-            <div class="edu-hust-logo-box">
-              <img src="assets/hust_logo.svg" alt="Đại học Bách Khoa Hà Nội" class="edu-hust-logo-img">
-            </div>
-            <div class="edu-school-meta">
-              <h3 class="edu-school-name">Đại học Bách Khoa Hà Nội</h3>
-              <div class="edu-school-en">Hanoi University of Science and Technology (HUST)</div>
-            </div>
-          </div>
-          <div class="edu-degree">Degree: Engineer in Information Technology (Kỹ sư CNTT)</div>
-          <div class="edu-focus">Computer Systems, Algorithms, Software Architecture &amp; High-Performance Game Systems (Zero-GC Optimization, Object Pooling, WebGL Engines)</div>
-          <div class="edu-cpa-badge">
-            <span>STATUS:</span> <strong>Graduated Engineer · Bách Khoa Hanoi</strong>
-          </div>
-        </div>
-
-        <!-- Awards & Honors Card -->
-        <div class="edu-card edu-card-awards">
-          <div class="edu-card-top">
-            <div class="edu-institution-badge edu-badge-gold">HONORS</div>
-            <span class="edu-years">2017 — 2023</span>
-          </div>
-          <h3 class="edu-school-name">Competition Awards &amp; Certifications</h3>
-          <ul class="awards-list">
-            <li>
-              <span class="award-year">2023</span>
-              <div class="award-info">
-                <strong>VSTEP 7.5 OVERALL</strong>
-                <span>Certified English Proficiency (Listening, Speaking, Reading, Writing)</span>
-              </div>
-            </li>
-            <li>
-              <span class="award-year">2018</span>
-              <div class="award-info">
-                <strong>Second Prize — Science &amp; Technology Innovation Contest</strong>
-                <span>Nghe An Province · Topic: <em>HM Browser</em> (Team of 3)</span>
-              </div>
-            </li>
-            <li>
-              <span class="award-year">2017</span>
-              <div class="award-info">
-                <strong>Second Prize — Young Informatics Contest</strong>
-                <span>Nghe An Province Provincial Competition</span>
-              </div>
-            </li>
+    <section class="more" data-field="white" data-film="3">
+      <div class="stage">
+        <div class="column" data-dry>
+          <h2>Also in the tank</h2>
+          <ul>
+            <li><a href="https://vumanhlinh.itch.io/battle-city-tank-hero" target="_blank" rel="noopener"><b>Battle Tank City</b><span>Unity team game. Three levels, enemy spawner, upgrades from JSON.</span></a></li>
+            <li><a href="https://github.com/shaikowannasleep/3D-RPG-Fight-LOL" target="_blank" rel="noopener"><b>3D LOL RPG</b><span>Unity 3D fan project. Raycast combat, animated abilities.</span></a></li>
+            <li><a href="https://github.com/shaikowannasleep/Shooter" target="_blank" rel="noopener"><b>Shooter</b><span>Unity 2D. Bullets from a hand-written object pool.</span></a></li>
+            <li><a href="https://youtu.be/dqJfWv5XXYA" target="_blank" rel="noopener"><b>Horse Racing</b><span>Twelve runners that change pace every 100 metres. Video.</span></a></li>
+            <li><a href="https://github.com/shaikowannasleep/BlockBlastDrop-Playable" target="_blank" rel="noopener"><b>BlockBlastDrop</b><span>Playable ad built for Luna.</span></a></li>
+            <li><a href="https://shaikowannasleep.github.io/Re-Prompt-tool/" target="_blank" rel="noopener"><b>Re-Prompt Tool</b><span>Web tool for writing and testing LLM instructions.</span></a></li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 03: FLEET / SELECTED WORK -->
-    <section class="section work-section" id="work" aria-labelledby="work-heading">
-      <div class="section-badge-header">
-        <span class="section-sonar-num">03 / PROJECTS</span>
-        <div class="section-title-wrap">
-          <h2 id="work-heading" class="section-main-heading">Built to be <em>Played.</em></h2>
-          <p class="section-subtext">A playable ad, a living simulation, a 3D web game and a web app.</p>
+    <section class="budget pin" data-field="ink" data-len="3.4" data-film="7">
+      <div class="stage">
+        <h2 class="hidden">The budget I build to</h2>
+        <div class="slot" data-word="5 MB|60 FPS|0 GC" data-tall="5/MB|60/FPS|0/GC" aria-hidden="true"></div>
+        <ul data-dry>
+          <li><b>5 MB, everything included.</b> Ad networks cap the file, so textures, audio and code all fight for the same space.</li>
+          <li><b>60 frames a second on cheap phones.</b> Movement comes from code and tweens, not from heavy animators.</li>
+          <li><b>Zero garbage in the hot loop.</b> Pools and typed arrays, so nothing pauses to clean up mid-game.</li>
+        </ul>
+        <p id="live" data-dry>This page keeps to it too.</p>
+      </div>
+    </section>
+
+    <section class="path pin" id="path" data-field="yellow" data-len="3" data-film="6">
+      <div class="stage">
+        <h2 data-dry>Upstream since 2022</h2>
+        <ol id="track">
+          <li><time>Apr 2022 to Dec 2024</time><h3>Indie games</h3><p>Learned Unity by finishing things: a 2D shooter with its own object pool, a 3D RPG prototype, a horse race.</p></li>
+          <li><time>Aug to Dec 2024</time><h3>DevFast Technology</h3><p>Unity developer intern. In-game UI, REST APIs, a map spawner tool for the Unity Editor, and core mechanics for Tank Battle Hero.</p></li>
+          <li><time>Dec 2024 to now</time><h3>Freelance</h3><p>Playable ads and light HTML5 games in Luna, LunaX and Cocos Creator, alongside studio work.</p></li>
+          <li><time>Mar to Jun 2025</time><h3>Pixon Game Studio</h3><p>Playable ads intern. 2D and 3D builds in Cocos for AppLovin and Mintegral, in portrait and landscape.</p></li>
+          <li><time>Oct 2025 to Feb 2026</time><h3>Horus Productions</h3><p>Playable ads developer. Puzzle and hybrid casual campaigns in Unity Luna and LunaX.</p></li>
+          <li class="school-card"><time>Class of 2025</time><h3>Bách Khoa Hà Nội</h3><p>Engineer in Information Technology, Hanoi University of Science and Technology. VSTEP English 7.5. Two provincial second prizes, in informatics (2017) and in science and technology (2018).</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="skills" id="skills" data-field="white" data-film="3">
+      <div class="stage">
+        <div class="column" data-dry>
+          <h2>What I work with</h2>
+          <dl>
+            <div><dt>Engines</dt><dd>Unity 2D and 3D, Luna, LunaX, Cocos Creator, Three.js, HTML5 Canvas</dd></div>
+            <div><dt>Languages</dt><dd>C#, TypeScript, JavaScript, Java, Python, SQL</dd></div>
+            <div><dt>Patterns</dt><dd>Object pooling, state machines, observer, prototype, view-viewport-presenter, Addressables</dd></div>
+            <div><dt>Networks</dt><dd>AppLovin, Mintegral, Unity Ads, ironSource</dd></div>
+            <div><dt>Craft</dt><dd>UI and level design, Photoshop, Premiere Pro, Git and GitHub Actions</dd></div>
+          </dl>
         </div>
       </div>
+    </section>
 
-      <div class="work-filter-cockpit" role="group" aria-label="Filter projects">
-        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
-          <span>ALL FLEET</span> <span class="filter-count">08</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="playable" aria-pressed="false">
-          <span>PLAYABLE ADS</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="game" aria-pressed="false">
-          <span>GAMES</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">
-          <span>WEB APPS</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="experiment" aria-pressed="false">
-          <span>EXPERIMENTS</span>
-        </button>
-        <a href="apps/playable/" class="filter-btn filter-btn-explore" title="Open Playable Ads Device Simulator & Hub">
-          <span class="explore-glow-dot"></span>
-          <span>⚡ EXPLORE ALL PLAYABLES ↗</span>
-        </a>
-      </div>
-
-      <!-- Fleet Project Grid (4 core demo units) -->
-      <div class="projects-fleet-grid" id="project-grid">
-        <!-- Project 1: Aquarium -->
-        <article class="project project-featured" data-category="experiment">
-          <div class="project-art art-aquarium">
-            <span class="art-label">01 / DATA → LIVING ECOSYSTEM</span>
-            <img src="apps/aquarium/aquarium.svg" alt="Aquarium animated ecosystem generated from GitHub public data" loading="lazy">
-          </div>
-          <div class="project-info">
-            <div class="project-meta">INTERACTIVE LIVING SYSTEM <span>↗ 2026</span></div>
-            <h3>Aquarium<span class="project-arrow" aria-hidden="true">↗</span></h3>
-            <p>What if your GitHub repositories were an underwater ecosystem? Code repositories become living fish; custom Boids flocking rules bring the whole ecosystem to life.</p>
-            <div class="project-foot">
-              <div class="project-tags">
-                <span>BOIDS</span><span>SVG / SMIL</span><span>NODE.JS</span><span>ALGORITHMIC</span>
-              </div>
-              <a href="apps/aquarium/" aria-label="Explore Aquarium project">EXPLORE PROJECT ↗</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Project 2: Idle RPG -->
-        <article class="project" data-category="game playable">
-          <div class="project-art art-rpg">
-            <span class="art-label">02 / 3D WEAPON FORGE &amp; BATTLE</span>
-            <img src="assets/projects/idle-rpg.png" alt="Idle RPG 3D playable ad preview" class="project-thumb-img" loading="lazy">
-          </div>
-          <div class="project-info">
-            <div class="project-meta">PLAYABLE 3D GAME <span>↗ 2026</span></div>
-            <h3>Idle RPG<span class="project-arrow" aria-hidden="true">↗</span></h3>
-            <p>A fast-paced 3D Three.js idle playable ad with responsive tap-to-move controls, weapon crafting stations, soldier equipping, and automated combat flow.</p>
-            <div class="project-foot">
-              <div class="project-tags">
-                <span>THREE.JS</span><span>3D IDLE</span><span>TAP-TO-MOVE</span><span>60 FPS</span>
-              </div>
-              <a href="apps/idle-rpg/" aria-label="Play Idle RPG">PLAY THE GAME ↗</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- Project 3: Sticker Room -->
-        <article class="project" data-category="game">
-          <div class="project-art art-stickerroom">
-            <span class="art-label">03 / 3D UNPACK &amp; DECORATE</span>
-            <img src="assets/projects/sticker-room.png" alt="Sticker Room 3D puzzle game preview" class="project-thumb-img" width="800" height="500" loading="lazy">
-          </div>
-          <div class="project-info">
-            <div class="project-meta">WEB 3D GAME <span>↗ 2026</span></div>
-            <h3>Sticker Room<span class="project-arrow" aria-hidden="true">↗</span></h3>
-            <p>Cute 3D unpack &amp; decorate puzzle game — Three.js + Jolt Physics. 10 rooms × 3 stages, Zen mode, auto graphics tier, ~36 draw calls, render-on-demand.</p>
-            <div class="project-foot">
-              <div class="project-tags">
-                <span>THREE.JS</span><span>JOLT PHYSICS</span><span>ZEN MODE</span><span>~36 DRAW CALLS</span>
-              </div>
-              <div class="project-links">
-                <a href="https://shaikowannasleep.github.io/sticker-room/" target="_blank" rel="noopener noreferrer" aria-label="Open Sticker Room live demo">LIVE DEMO ↗</a>
-                <a href="https://github.com/shaikowannasleep/sticker-room" target="_blank" rel="noopener noreferrer" aria-label="Sticker Room source on GitHub">GITHUB ↗</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <!-- Project 4: WebWiki (TGSH Wiki) -->
-        <article class="project" data-category="web">
-          <div class="project-art art-webwiki">
-            <span class="art-label">04 / WIKI &amp; STUDIO TOOLS</span>
-            <img src="assets/projects/webwiki.png" alt="WebWiki (TGSH Wiki) website preview" class="project-thumb-img" width="800" height="500" loading="lazy">
-          </div>
-          <div class="project-info">
-            <div class="project-meta">WEB APP <span>↗ 2026</span></div>
-            <h3>WebWiki (TGSH Wiki)<span class="project-arrow" aria-hidden="true">↗</span></h3>
-            <p>Vietnamese wiki + studio tools for Soul Land: Awakening World — soul rings, soul bones, team builder, OCR crop tool. Node + Vercel serverless + Postgres.</p>
-            <div class="project-foot">
-              <div class="project-tags">
-                <span>NODE.JS</span><span>VERCEL</span><span>POSTGRES</span><span>OCR TOOL</span>
-              </div>
-              <div class="project-links">
-                <a href="https://tgsh-wiki.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Open WebWiki live site">LIVE ↗</a>
-                <a href="https://github.com/shaikowannasleep/WebWiki" target="_blank" rel="noopener noreferrer" aria-label="WebWiki source on GitHub">GITHUB ↗</a>
-              </div>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <!-- Additional Commercial & Personal Games Fleet -->
-      <div class="fleet-secondary-deck">
-        <h3 class="fleet-secondary-title">Additional Unity &amp; Game Engineering Deliverables</h3>
-        <div class="fleet-subgrid">
-          <!-- 3D LOL RPG -->
-          <div class="fleet-card" data-category="game">
-            <div class="fleet-card-badge">UNITY 3D</div>
-            <h4>3D LOL RPG (League of Legends Fan Project)</h4>
-            <p>Simple game inspired by League of Legends featuring an interactive Raycast UI combat system, animated champion abilities, and camera collision logic.</p>
-            <div class="fleet-card-tags">
-              <span>RAYCAST UI</span><span>3D COMBAT</span><span>UNITY</span>
-            </div>
-            <div class="fleet-card-links">
-              <a href="https://github.com/shaikowannasleep/3D-RPG-Fight-LOL" target="_blank" rel="noopener noreferrer">GITHUB CODE ↗</a>
-            </div>
-          </div>
-
-          <!-- 2D Shooter -->
-          <div class="fleet-card" data-category="game">
-            <div class="fleet-card-badge">UNITY 2D</div>
-            <h4>2D Shooter with Custom Object Pooling</h4>
-            <p>Fast-paced 2D shooter implementing custom object pooling for high-density bullet trajectories, custom input movement, and zero memory spikes.</p>
-            <div class="fleet-card-tags">
-              <span>OBJECT POOLING</span><span>C#</span><span>PERFORMANCE</span>
-            </div>
-            <div class="fleet-card-links">
-              <a href="https://github.com/shaikowannasleep/Shooter" target="_blank" rel="noopener noreferrer">GITHUB CODE ↗</a>
-            </div>
-          </div>
-
-          <!-- Battle Tank City -->
-          <div class="fleet-card" data-category="game">
-            <div class="fleet-card-badge">TEAM GAME</div>
-            <h4>Battle Tank City</h4>
-            <p>Team project based on classic battle tanks on Google Play. Designed 3 levels with procedural enemy spawner and in-game JSON item upgrade system.</p>
-            <div class="fleet-card-tags">
-              <span>LEVEL SPAWNER</span><span>JSON UPGRADE</span><span>ITCH.IO</span>
-            </div>
-            <div class="fleet-card-links">
-              <a href="https://vumanhlinh.itch.io/battle-city-tank-hero" target="_blank" rel="noopener noreferrer">PLAY DEMO ON ITCH.IO ↗</a>
-            </div>
-          </div>
-
-          <!-- 3D Horse Racing -->
-          <div class="fleet-card" data-category="game">
-            <div class="fleet-card-badge">SIMULATION</div>
-            <h4>3D Horse Racing Simulation</h4>
-            <p>12-participant dynamic race simulation with autonomous velocity modulation every 100 meters, finish-line camera rigging, and stamina dynamics.</p>
-            <div class="fleet-card-tags">
-              <span>SIMULATION</span><span>AUTONOMOUS AI</span><span>DEMO</span>
-            </div>
-            <div class="fleet-card-links">
-              <a href="https://youtu.be/dqJfWv5XXYA" target="_blank" rel="noopener noreferrer">WATCH DEMO VIDEO ↗</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Live GitHub Pages & Repositories Fleet (@shaikowannasleep) -->
-      <div class="github-pages-showcase">
-        <div class="gh-pages-header">
-          <h3 class="gh-pages-title">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
-            <span>Official GitHub Pages &amp; Project Deployments</span>
-          </h3>
-          <a href="https://github.com/shaikowannasleep" target="_blank" rel="noopener noreferrer" class="gh-profile-badge-link" title="Visit github.com/shaikowannasleep">
-            <span>github.com/shaikowannasleep ↗</span>
-          </a>
-        </div>
-
-        <div class="gh-pages-grid">
-          <!-- Card 1: AbyssalDive -->
-          <article class="gh-page-card">
-            <div class="gh-page-top">
-              <span class="gh-page-tag tag-webgl">WEBGL GAME</span>
-              <span class="pulse-indicator"></span>
-            </div>
-            <h4 class="gh-page-name">Abyssal Dive</h4>
-            <p class="gh-page-desc">Atmospheric 3D ocean exploration &amp; deep submersible simulation running live in WebGL.</p>
-            <div class="gh-page-actions">
-              <a href="https://shaikowannasleep.github.io/AbyssalDive/" target="_blank" rel="noopener noreferrer" class="gh-page-live-link">
-                <span>LAUNCH APP</span> ↗
-              </a>
-              <a href="https://github.com/shaikowannasleep/AbyssalDive" target="_blank" rel="noopener noreferrer" class="gh-page-source-link">
-                Source Code
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 2: Re-Prompt-tool -->
-          <article class="gh-page-card">
-            <div class="gh-page-top">
-              <span class="gh-page-tag tag-tool">AI WORKFLOW</span>
-              <span class="pulse-indicator"></span>
-            </div>
-            <h4 class="gh-page-name">Re-Prompt Tool</h4>
-            <p class="gh-page-desc">Interactive web assistant for engineering, testing, and optimizing system instructions for LLM agents.</p>
-            <div class="gh-page-actions">
-              <a href="https://shaikowannasleep.github.io/Re-Prompt-tool/" target="_blank" rel="noopener noreferrer" class="gh-page-live-link">
-                <span>LAUNCH APP</span> ↗
-              </a>
-              <a href="https://github.com/shaikowannasleep/Re-Prompt-tool" target="_blank" rel="noopener noreferrer" class="gh-page-source-link">
-                Source Code
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 3: Rename-tools -->
-          <article class="gh-page-card">
-            <div class="gh-page-top">
-              <span class="gh-page-tag tag-tool">UTILITY</span>
-              <span class="pulse-indicator"></span>
-            </div>
-            <h4 class="gh-page-name">Batch Rename Tools</h4>
-            <p class="gh-page-desc">Fast client-side asset renaming utility with regex rules, sequential numbering, and batch formatting.</p>
-            <div class="gh-page-actions">
-              <a href="https://shaikowannasleep.github.io/Rename-tools/" target="_blank" rel="noopener noreferrer" class="gh-page-live-link">
-                <span>LAUNCH APP</span> ↗
-              </a>
-              <a href="https://github.com/shaikowannasleep/Rename-tools" target="_blank" rel="noopener noreferrer" class="gh-page-source-link">
-                Source Code
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 4: Shooter -->
-          <article class="gh-page-card">
-            <div class="gh-page-top">
-              <span class="gh-page-tag">UNITY 2D</span>
-            </div>
-            <h4 class="gh-page-name">Shooter Arcade</h4>
-            <p class="gh-page-desc">High-density bullet pattern arcade game engineered with custom zero-GC object pooling.</p>
-            <div class="gh-page-actions">
-              <a href="https://github.com/shaikowannasleep/Shooter" target="_blank" rel="noopener noreferrer" class="gh-page-live-link">
-                <span>VIEW REPO</span> ↗
-              </a>
-              <a href="https://github.com/shaikowannasleep/Shooter" target="_blank" rel="noopener noreferrer" class="gh-page-source-link">
-                C# Engine
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 5: BlockBlastDrop Playable -->
-          <article class="gh-page-card">
-            <div class="gh-page-top">
-              <span class="gh-page-tag">PLAYABLE AD</span>
-            </div>
-            <h4 class="gh-page-name">BlockBlastDrop</h4>
-            <p class="gh-page-desc">Playable ad implementation optimized for Luna WebGL with sub-5MB budget and high-converting micro-loop.</p>
-            <div class="gh-page-actions">
-              <a href="https://github.com/shaikowannasleep/BlockBlastDrop-Playable" target="_blank" rel="noopener noreferrer" class="gh-page-live-link">
-                <span>VIEW REPO</span> ↗
-              </a>
-              <a href="https://github.com/shaikowannasleep/BlockBlastDrop-Playable" target="_blank" rel="noopener noreferrer" class="gh-page-source-link">
-                Luna Build
-              </a>
-            </div>
-          </article>
-
-          <!-- Card 6: DinDun Playable Hub -->
-          <article class="gh-page-card">
-            <div class="gh-page-top">
-              <span class="gh-page-tag tag-webgl">LIVE HUB</span>
-              <span class="pulse-indicator"></span>
-            </div>
-            <h4 class="gh-page-name">Playable Ads Hub</h4>
-            <p class="gh-page-desc">Interactive mobile testing suite supporting iPhone 14 Pro Max &amp; iPad Pro with built-in Anti-Ripping Shield.</p>
-            <div class="gh-page-actions">
-              <a href="apps/playable/" class="gh-page-live-link">
-                <span>EXPLORE HUB</span> ↗
-              </a>
-              <a href="https://github.com/shaikowannasleep/Aquarium" target="_blank" rel="noopener noreferrer" class="gh-page-source-link">
-                Aquarium Suite
-              </a>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <!-- Playable Studio Fast Launcher Banner -->
-      <div class="fleet-playable-hub-banner">
-        <div class="hub-banner-content">
-          <div class="hub-banner-badge">
-            <span class="hub-beacon-dot"></span>
-            <span>MULTI-DEVICE PLAYABLE SIMULATOR &amp; SECURITY SHIELD</span>
-          </div>
-          <h3 class="hub-banner-title">Mobile Playable Ads Testing Ground</h3>
-          <p class="hub-banner-desc">
-            Test and preview interactive Playable Ads inside responsive mobile frames (iPhone 14 Pro Max with Dynamic Island, iPad Pro 4:3, custom ratios), with real-time orientation switching, sound muting, CTA toast verification, anti-ripping shield, and automated repo folder loading.
+    <section class="contact" id="contact" data-field="coral" data-film="5">
+      <div class="stage">
+        <div class="slot" data-word="HELLO" data-tall="HE/LLO" aria-hidden="true"></div>
+        <div class="contact-text" data-dry>
+          <h2 class="hidden">Say hello</h2>
+          <a class="mail" href="mailto:vandinhdung.work@gmail.com">vandinhdung.work<wbr>@gmail.com</a>
+          <p>
+            <button id="copy" class="button" type="button">Copy email</button>
+            <a class="button" href="assets/VanDinhDung_CV.pdf" target="_blank" rel="noopener">Read the CV</a>
+            <a class="plain" href="https://www.linkedin.com/in/dinhdungvan/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="plain" href="https://github.com/shaikowannasleep" target="_blank" rel="noopener">GitHub</a>
           </p>
-        </div>
-        <div class="hub-banner-action">
-          <a href="apps/playable/" class="btn-action-primary hub-cta-btn">
-            <span>EXPLORE ALL PLAYABLES ↗</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 04: ARMORY / TECHNICAL SKILLS -->
-    <section class="section skills-section" id="skills" aria-labelledby="skills-heading">
-      <div class="section-badge-header">
-        <span class="section-sonar-num">04 / SKILLS</span>
-        <div class="section-title-wrap">
-          <h2 id="skills-heading" class="section-main-heading">Technical <em>Skills.</em></h2>
-          <p class="section-subtext">Tools, architectures, and optimization strategies calibrated for instant load and high frame rates.</p>
-        </div>
-      </div>
-
-      <div class="armory-matrix-grid">
-        <!-- Pod 1: Engines & WebGL -->
-        <div class="armory-pod">
-          <div class="armory-pod-header">
-            <span class="pod-icon">⚙</span>
-            <h3>Game Engines &amp; WebGL</h3>
-          </div>
-          <div class="armory-chips">
-            <span class="armory-chip chip-highlight">Unity Luna</span>
-            <span class="armory-chip chip-highlight">LunaX WebGL</span>
-            <span class="armory-chip">Cocos Creator (2D/3D)</span>
-            <span class="armory-chip">Cocos2d</span>
-            <span class="armory-chip">Unity 2D / 3D</span>
-            <span class="armory-chip">HTML5 Canvas</span>
-            <span class="armory-chip">SVG / SMIL</span>
-          </div>
-        </div>
-
-        <!-- Pod 2: Languages -->
-        <div class="armory-pod">
-          <div class="armory-pod-header">
-            <span class="pod-icon">💻</span>
-            <h3>Programming Languages</h3>
-          </div>
-          <div class="armory-chips">
-            <span class="armory-chip chip-highlight">C# (Unity / .NET)</span>
-            <span class="armory-chip chip-highlight">TypeScript</span>
-            <span class="armory-chip">JavaScript (ES6+)</span>
-            <span class="armory-chip">.NET Core</span>
-            <span class="armory-chip">Java</span>
-            <span class="armory-chip">Python</span>
-            <span class="armory-chip">SQL</span>
-          </div>
-        </div>
-
-        <!-- Pod 3: Architecture & Design Patterns -->
-        <div class="armory-pod">
-          <div class="armory-pod-header">
-            <span class="pod-icon">🏛</span>
-            <h3>Architecture &amp; Patterns</h3>
-          </div>
-          <div class="armory-chips">
-            <span class="armory-chip chip-highlight">Object Pooling (Zero GC)</span>
-            <span class="armory-chip chip-highlight">State Pattern</span>
-            <span class="armory-chip">View-ViewPort-Presenter (VVP)</span>
-            <span class="armory-chip">Singleton</span>
-            <span class="armory-chip">Observer Pattern</span>
-            <span class="armory-chip">Prototype</span>
-            <span class="armory-chip">Raycast Interaction</span>
-          </div>
-        </div>
-
-        <!-- Pod 4: Optimization & Ad Networks -->
-        <div class="armory-pod">
-          <div class="armory-pod-header">
-            <span class="pod-icon">⚡</span>
-            <h3>Playable Optimization &amp; Storage</h3>
-          </div>
-          <div class="armory-chips">
-            <span class="armory-chip chip-highlight">≤ 5MB Build Budget</span>
-            <span class="armory-chip chip-highlight">Zero GC Hot Loop</span>
-            <span class="armory-chip">AppLovin SDK</span>
-            <span class="armory-chip">Mintegral SDK</span>
-            <span class="armory-chip">Addressables</span>
-            <span class="armory-chip">PlayerPrefs / LocalStorage</span>
-            <span class="armory-chip">Firebase</span>
-          </div>
-        </div>
-
-        <!-- Pod 5: Creative & Tools -->
-        <div class="armory-pod">
-          <div class="armory-pod-header">
-            <span class="pod-icon">🎨</span>
-            <h3>Creative &amp; Pipeline Tools</h3>
-          </div>
-          <div class="armory-chips">
-            <span class="armory-chip">Git / GitHub CI</span>
-            <span class="armory-chip">Adobe Photoshop</span>
-            <span class="armory-chip">Adobe Premiere Pro</span>
-            <span class="armory-chip">CapCut</span>
-            <span class="armory-chip">UI / Level Design</span>
-            <span class="armory-chip">Map Spawner Tools</span>
-          </div>
-        </div>
-
-        <!-- Pod 6: Soft Skills & Teamwork -->
-        <div class="armory-pod">
-          <div class="armory-pod-header">
-            <span class="pod-icon">🤝</span>
-            <h3>Methodologies &amp; Languages</h3>
-          </div>
-          <div class="armory-chips">
-            <span class="armory-chip chip-highlight">HORENSO Workflow</span>
-            <span class="armory-chip">Time Management</span>
-            <span class="armory-chip">English (VSTEP 7.5)</span>
-            <span class="armory-chip">Vietnamese (Native)</span>
-            <span class="armory-chip">Cross-Functional Comms</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- TECH STACK & QUICK-LAUNCH BOOKMARKS DOCK -->
-      <div class="quick-launch-dock" id="tech-stack-dock">
-        <div class="dock-header">
-          <div class="dock-title-wrap">
-            <span class="dock-badge">🚀 FAST BOOKMARKS DOCK</span>
-            <h3 class="dock-title">💻 Tech Stack &amp; Direct Tool Access</h3>
-            <p class="dock-subtext">Click any badge for instantaneous 1-click navigation to game engine docs, ad dashboards, analytics SDKs, and developer portals.</p>
-          </div>
-        </div>
-
-        <div class="dock-categories-deck">
-          <!-- 1. Core Game Development -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">🎮 Core Game Development</h4>
-            <div class="dock-badges-flow">
-              <a href="https://unity.com/" target="_blank" rel="noopener noreferrer" title="Unity Engine" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Unity</span>
-              </a>
-              <a href="https://www.cocos.com/" target="_blank" rel="noopener noreferrer" title="Cocos Creator" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Cocos Creator</span>
-              </a>
-              <a href="https://learn.microsoft.com/en-us/dotnet/csharp/" target="_blank" rel="noopener noreferrer" title="C# Language" class="tech-badge-chip chip-accent-green">
-                <span class="chip-dot"></span>
-                <span>C# (.NET)</span>
-              </a>
-              <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank" rel="noopener noreferrer" title="JavaScript Documentation" class="tech-badge-chip chip-accent-gold">
-                <span class="chip-dot"></span>
-                <span>JavaScript</span>
-              </a>
-              <a href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noopener noreferrer" title="HTML5 Specification" class="tech-badge-chip chip-accent-orange">
-                <span class="chip-dot"></span>
-                <span>HTML5 / Canvas</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- 2. Playable Ads Platforms -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">🚀 Playable Ads Platforms</h4>
-            <div class="dock-badges-flow">
-              <a href="https://www.applovin.com/" target="_blank" rel="noopener noreferrer" title="AppLovin Ads Platform" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>AppLovin</span>
-              </a>
-              <a href="https://ads.google.com/" target="_blank" rel="noopener noreferrer" title="Google Ads" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Google Ads</span>
-              </a>
-              <a href="https://unity.com/solutions/unity-ads" target="_blank" rel="noopener noreferrer" title="Unity Ads" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Unity Ads</span>
-              </a>
-              <a href="https://www.mintegral.com/" target="_blank" rel="noopener noreferrer" title="Mintegral Ads" class="tech-badge-chip chip-accent-green">
-                <span class="chip-dot"></span>
-                <span>Mintegral</span>
-              </a>
-              <a href="https://www.facebook.com/business/ads" target="_blank" rel="noopener noreferrer" title="Facebook Ads" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Facebook Ads</span>
-              </a>
-              <a href="https://ads.tiktok.com/" target="_blank" rel="noopener noreferrer" title="TikTok Ads" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>TikTok Ads</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- 3. Ad Tracking & Analytics -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">📊 Ad Tracking &amp; Analytics</h4>
-            <div class="dock-badges-flow">
-              <a href="https://www.insightrackr.com/en/" target="_blank" rel="noopener noreferrer" title="InsighTrackr" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>InsighTrackr</span>
-              </a>
-              <a href="https://marketingplatform.google.com/about/analytics/" target="_blank" rel="noopener noreferrer" title="Google Analytics" class="tech-badge-chip chip-accent-orange">
-                <span class="chip-dot"></span>
-                <span>Google Analytics</span>
-              </a>
-              <a href="https://www.applovin.com/max/" target="_blank" rel="noopener noreferrer" title="AppLovin MAX Mediation" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>AppLovin MAX</span>
-              </a>
-              <a href="https://firebase.google.com/" target="_blank" rel="noopener noreferrer" title="Firebase Console" class="tech-badge-chip chip-accent-gold">
-                <span class="chip-dot"></span>
-                <span>Firebase</span>
-              </a>
-              <a href="https://www.adjust.com/" target="_blank" rel="noopener noreferrer" title="Adjust Mobile Attribution" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Adjust</span>
-              </a>
-              <a href="https://www.thinkingdata.io/" target="_blank" rel="noopener noreferrer" title="ThinkingData Gaming Analytics" class="tech-badge-chip chip-accent-green">
-                <span class="chip-dot"></span>
-                <span>ThinkingData</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- 4. Graphics & Supporting Tools -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">🎨 Graphics &amp; Supporting Tools</h4>
-            <div class="dock-badges-flow">
-              <a href="https://www.blender.org/" target="_blank" rel="noopener noreferrer" title="Blender 3D" class="tech-badge-chip chip-accent-orange">
-                <span class="chip-dot"></span>
-                <span>Blender 3D</span>
-              </a>
-              <a href="https://www.figma.com/" target="_blank" rel="noopener noreferrer" title="Figma UI/UX" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Figma UI/UX</span>
-              </a>
-              <a href="https://www.adobe.com/products/photoshop.html" target="_blank" rel="noopener noreferrer" title="Adobe Photoshop" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Photoshop</span>
-              </a>
-              <a href="https://www.adobe.com/products/illustrator.html" target="_blank" rel="noopener noreferrer" title="Adobe Illustrator" class="tech-badge-chip chip-accent-orange">
-                <span class="chip-dot"></span>
-                <span>Illustrator</span>
-              </a>
-              <a href="https://www.adobe.com/products/aftereffects.html" target="_blank" rel="noopener noreferrer" title="Adobe After Effects" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>After Effects</span>
-              </a>
-              <a href="https://www.adobe.com/products/premiere.html" target="_blank" rel="noopener noreferrer" title="Adobe Premiere Pro" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Premiere Pro</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- 5. Web & Backend -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">🌐 Web &amp; Backend</h4>
-            <div class="dock-badges-flow">
-              <a href="https://react.dev/" target="_blank" rel="noopener noreferrer" title="React Documentation" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>React</span>
-              </a>
-              <a href="https://flutter.dev/" target="_blank" rel="noopener noreferrer" title="Flutter" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Flutter</span>
-              </a>
-              <a href="https://dotnet.microsoft.com/" target="_blank" rel="noopener noreferrer" title=".NET Core" class="tech-badge-chip chip-accent-green">
-                <span class="chip-dot"></span>
-                <span>.NET Core</span>
-              </a>
-              <a href="https://www.mysql.com/" target="_blank" rel="noopener noreferrer" title="MySQL" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>MySQL</span>
-              </a>
-              <a href="https://www.postgresql.org/" target="_blank" rel="noopener noreferrer" title="PostgreSQL" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>PostgreSQL</span>
-              </a>
-              <a href="https://www.mongodb.com/" target="_blank" rel="noopener noreferrer" title="MongoDB" class="tech-badge-chip chip-accent-green">
-                <span class="chip-dot"></span>
-                <span>MongoDB</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- 6. Editors & Development Tools -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">🛠️ Editors &amp; Development Tools</h4>
-            <div class="dock-badges-flow">
-              <a href="https://cursor.sh/" target="_blank" rel="noopener noreferrer" title="Cursor AI Code Editor" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Cursor AI</span>
-              </a>
-              <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" title="Visual Studio Code" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>VS Code</span>
-              </a>
-              <a href="https://www.jetbrains.com/rider/" target="_blank" rel="noopener noreferrer" title="JetBrains Rider" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>JetBrains Rider</span>
-              </a>
-              <a href="https://git-scm.com/" target="_blank" rel="noopener noreferrer" title="Git Version Control" class="tech-badge-chip chip-accent-orange">
-                <span class="chip-dot"></span>
-                <span>Git</span>
-              </a>
-              <a href="https://about.gitlab.com/" target="_blank" rel="noopener noreferrer" title="GitLab" class="tech-badge-chip chip-accent-orange">
-                <span class="chip-dot"></span>
-                <span>GitLab</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- 7. Selected Work & Fast Launch Links -->
-          <div class="dock-group">
-            <h4 class="dock-group-title">🔬 Selected Work &amp; Fast Links</h4>
-            <div class="dock-badges-flow">
-              <a href="https://github.com/shaikowannasleep/ScrewOut_V32" target="_blank" rel="noopener noreferrer" title="ScrewOut V32 Playable Ads Repo" class="tech-badge-chip chip-accent-green">
-                <span class="chip-dot"></span>
-                <span>ScrewOut V32 Repo ↗</span>
-              </a>
-              <a href="https://viblo.asia" target="_blank" rel="noopener noreferrer" title="Viblo Technical Articles" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Viblo.asia ↗</span>
-              </a>
-              <a href="https://linkedin.com/in/dinhdungvan" target="_blank" rel="noopener noreferrer" title="LinkedIn Profile" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>LinkedIn ↗</span>
-              </a>
-              <a href="https://t.me/dindun_dev" target="_blank" rel="noopener noreferrer" title="Telegram Direct" class="tech-badge-chip">
-                <span class="chip-dot"></span>
-                <span>Telegram ↗</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 05: THE ABYSS / LIVING OCEAN ZONE -->
-    <section class="section dive-section" id="dive" aria-labelledby="dive-heading">
-      <div class="dive-hud-header">
-        <span class="section-sonar-num">05 / ABYSS</span>
-        <div class="section-title-wrap">
-          <h2 id="dive-heading" class="section-main-heading">Dive into <em>the Abyss.</em></h2>
-          <p class="section-subtext">An interactive deep-sea exploration sector. Click or tap anywhere in the water to drop luminous morsels and summon marine life.</p>
-        </div>
-      </div>
-
-      <div class="abyss-interactive-tank" id="abyss-tank" role="region" aria-label="Interactive underwater zone">
-        <div class="tank-depth-ruler" aria-hidden="true">
-          <div class="depth-mark" style="top: 10%;"><span>200m</span> Epipelagic Shallows</div>
-          <div class="depth-mark" style="top: 50%;"><span>1,000m</span> Mesopelagic Twilight</div>
-          <div class="depth-mark" style="top: 85%;"><span>3,000m</span> Bathypelagic Midnight</div>
-        </div>
-
-        <!-- Interactive swimming fauna inside the tank -->
-        <div class="tank-creatures-group" aria-hidden="true">
-          <div class="interactive-fish fish-1" data-speed="2.2">
-            <img src="assets/sprites/clownfish.png" alt="">
-          </div>
-          <div class="interactive-fish fish-2" data-speed="1.8">
-            <img src="assets/sprites/blue_tang.png" alt="">
-          </div>
-          <div class="interactive-fish fish-jelly" data-speed="1.2">
-            <img src="assets/sprites/pink_jellyfish.png" alt="">
-          </div>
-          <div class="interactive-fish fish-ray" data-speed="1.5">
-            <img src="assets/sprites/spotted_ray.png" alt="">
-          </div>
-          <div class="interactive-fish fish-seahorse" data-speed="0.8">
-            <img src="assets/sprites/orange_seahorse.png" alt="">
-          </div>
-        </div>
-
-        <div class="tank-prompt-overlay" aria-hidden="true">
-          <span class="tank-tap-icon">✦</span>
-          <span>CLICK ANYWHERE IN THE WATER TO FEED &amp; ATTRACT CREATURES</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 06: SONAR / CONTACT TERMINAL -->
-    <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
-      <div class="contact-terminal-capsule">
-        <div class="contact-top">
-          <span class="section-sonar-num">06 / CONTACT</span>
-          <span class="contact-channel-status"><span class="pulse-indicator"></span> CHANNEL ACTIVE &amp; LISTENING</span>
-        </div>
-
-        <h2 id="contact-heading" class="contact-headline">
-          Let’s build something<br>that makes players <em>stop scrolling.</em>
-        </h2>
-
-        <p class="contact-description">
-          Whether you need a high-converting Playable Ad (≤ 5MB) for global ad networks, an optimized Unity WebGL game, or a custom interactive simulation, my inbox is always open.
-        </p>
-
-        <div class="contact-coordinates-box">
-          <div class="contact-coord-item">
-            <span class="coord-label">PRIMARY EMAIL:</span>
-            <button class="coord-link email-reveal-btn" type="button" aria-expanded="false" title="Click to copy email">
-              <span class="email-reveal-text">vandinhdung.work@gmail.com</span>
-            </button>
-          </div>
-          <div class="contact-coord-item">
-            <span class="coord-label">DIRECT MESSAGING:</span>
-            <a href="https://www.linkedin.com/in/dinhdungvan/" target="_blank" rel="noopener noreferrer" class="coord-link">LinkedIn Messaging ↗</a>
-          </div>
-          <div class="contact-coord-item">
-            <span class="coord-label">BASE LOCATION:</span>
-            <span class="coord-val">Hanoi, Vietnam (GMT+7)</span>
-          </div>
-        </div>
-
-        <div class="contact-bottom-actions">
-          <a class="contact-transmit-btn" href="assets/VanDinhDung_CV.pdf" download="VanDinhDung_PlayableAdsDeveloper_CV.pdf" aria-label="Download CV PDF">
-            <span>DOWNLOAD CV (PDF) ↗</span>
-          </a>
-          <div class="contact-social-pills">
-            <a href="https://github.com/shaikowannasleep" target="_blank" rel="noopener noreferrer" class="social-pill">
-              GITHUB ↗
-            </a>
-            <a href="https://www.linkedin.com/in/dinhdungvan/" target="_blank" rel="noopener noreferrer" class="social-pill">
-              LINKEDIN ↗
-            </a>
-          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- SUBSEA OPERATIONS FOOTER -->
-  <footer class="subsea-footer" role="contentinfo">
-    <div class="footer-inner">
-      <div class="footer-left">
-        <span class="footer-brand">VĂN ĐÌNH DŨNG (DINDUN)</span>
-        <span class="footer-copy">© <span id="year">2026</span> ALL RIGHTS RESERVED · CRAFTED WITH ZERO GC PASSION</span>
-      </div>
-      <div class="footer-center">
-        <span>OCEAN LAB // HANOI, VIETNAM ✳</span>
-      </div>
-      <div class="footer-right">
-        <a href="#top" class="footer-ascent-btn" aria-label="Ascend back to surface">
-          ASCEND TO SURFACE ↑
-        </a>
-      </div>
-    </div>
-  </footer>
+  <script src="assets/site/school.js" defer></script>
+  <script src="assets/site/feed.js" defer></script>
+  <script src="assets/site/main.js" defer></script>
 </body>
 </html>

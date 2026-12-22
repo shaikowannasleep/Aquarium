@@ -54,7 +54,8 @@ Aquarium/
 │   └── shared/            # Reusable modules across all games
 │       └── soft-lure.js   # SoftLureController (exponential damping input follower)
 ├── docs/                  # GitHub Pages publication root (Portfolio landing & demos)
-│   ├── index.html         # Portfolio Hub
+│   ├── index.html         # Portfolio: scroll-directed motion site (see PORTFOLIO-DESIGN.md)
+│   ├── assets/site/       # Its code, fonts and recordings: school.js, main.js, feed.js, style.css
 │   ├── aquarium.svg       # Baked SMIL animated SVG for GitHub README
 │   └── apps/              # Published standalone web builds
 ├── tools/                 # Monorepo root check tools
@@ -78,7 +79,7 @@ npm run serve
 # Fast automated checks (Flowfield unit tests + Level tests + Lumen headless boids)
 npm run test:fast
 
-# Portfolio hub integrity (verifies all 4 project routes, cards, and assets)
+# Portfolio integrity (routes, local links, palettes, SEO, 5 MB budget)
 npm run test:portfolio
 
 # Comprehensive CI test suite
