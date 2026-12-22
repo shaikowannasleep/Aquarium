@@ -15,11 +15,13 @@
 
     /**
      * field: strip colour of this game, taken from its own art.
+     * world: the art around the phone, defined in app/world.js (optional)
      * on:    text colour that reads on that field.
      */
     games: [
       {
         folder: 'casual-garan',
+        world: 'camp',
         name: 'Idle RPG',
         tag: 'Three.js 3D',
         blurb: 'Craft weapons, arm the camp and hold the wall against the Void Scorpion.',
@@ -29,6 +31,7 @@
       },
       {
         folder: 'comrade-act-normal',
+        world: 'border',
         name: 'Comrade, Act Normal',
         tag: 'First-person sim',
         blurb: 'An absurdist first-person posting at a border nobody explains.',
@@ -40,6 +43,7 @@
       },
       {
         folder: 'stage-6-applovin',
+        world: 'casino',
         name: 'Treasure Tycoon Stage 6',
         tag: 'AppLovin',
         blurb: 'Tap to drop chips, then buy upgrades until the machine drops them for you.',
@@ -49,6 +53,7 @@
       },
       {
         folder: 'sandbus-applovin',
+        world: 'depot',
         name: 'Sandbus',
         tag: 'AppLovin',
         blurb: 'Send the right buses out of the jam to clear the sand picture by colour.',

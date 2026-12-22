@@ -24,6 +24,9 @@
     };
     nativeRaf(tick);
 
+    /* ---- Taps, so the page around the phone can react ---- */
+    win.addEventListener('pointerdown', () => win.parent.postMessage({ from: 'ad-lab', type: 'tap' }, '*'), { capture: true, passive: true });
+
     /* ---- Pixel ratio and OS (builds pick App Store or Google Play from the UA) ---- */
     const fake = (target, key, get) => {
       try { Object.defineProperty(target, key, { configurable: true, get }); } catch (e) { /* locked by the browser */ }

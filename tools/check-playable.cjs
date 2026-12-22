@@ -11,7 +11,8 @@ const read = (file) => fs.readFileSync(path.join(SOURCE, file), 'utf8');
 require(path.join(SOURCE, 'config.js'));
 require(path.join(SOURCE, 'app/devices.js'));
 require(path.join(SOURCE, 'app/bridge.js'));
-const { APP_CONFIG, DEVICES, CUTOUTS, AdBridge } = globalThis;
+require(path.join(SOURCE, 'app/world.js'));
+const { WORLDS, APP_CONFIG, DEVICES, CUTOUTS, AdBridge } = globalThis;
 
 // Catalog entries match the files on disk
 for (const game of APP_CONFIG.games) {
@@ -21,6 +22,14 @@ for (const game of APP_CONFIG.games) {
     assert.ok(fs.existsSync(file), `Missing build ${file}`);
     assert.equal(fs.statSync(file).size, bytes, `${game.folder}/${version}: update bytes in config.js`);
   }
+}
+
+// Each game's world exists and so does all of its art
+for (const game of APP_CONFIG.games.filter((item) => item.world)) {
+  const world = WORLDS[game.world];
+  assert.ok(world, `${game.folder}: unknown world ${game.world}`);
+  const art = [world.still, world.hero && world.hero.art, ...world.props.map(([name]) => name)].filter(Boolean);
+  for (const name of art) assert.ok(fs.existsSync(path.join(SOURCE, `assets/worlds/${name}.webp`)), `${game.world}: missing ${name}.webp`);
 }
 
 // Text stays readable on every game colour (WCAG AA)

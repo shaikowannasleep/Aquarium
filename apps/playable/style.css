@@ -52,12 +52,14 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
 .strip-text { writing-mode: vertical-rl; flex: 1; min-height: 0; overflow: hidden; }
 .strip-text b { font: 400 clamp(24px, 4.2vh, 36px)/1.15 "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif; }
 .strip-text > span { display: none; }
-.strip-phone { width: 76%; margin-bottom: -18%; margin-top: 16px; padding: 4px; border-radius: 15px; background: #17181b; box-shadow: 0 12px 26px -8px rgb(0 0 0 / .5); transition: transform .25s; }
+.strip-phone { width: 76%; margin-bottom: -18%; padding: 4px; border-radius: 15px; background: #17181b; box-shadow: 0 12px 26px -8px rgb(0 0 0 / .5); transition: transform .25s; }
+.strip-hero { width: 88%; height: auto; max-height: 116px; object-fit: contain; object-position: bottom; margin-top: 8px; transition: transform .3s cubic-bezier(.2, 1.6, .4, 1); }
 .strip-phone img { display: block; width: 100%; height: auto; border-radius: 11px; }
 .strip:focus-visible { outline-offset: -5px; }
 @media (hover: hover) {
   .strip:hover { flex-basis: clamp(110px, 11vw, 176px); }
   .strip:hover .strip-phone { transform: translateY(-14%); }
+  .strip:hover .strip-hero { transform: translateY(-38px) rotate(-6deg) scale(1.08); }
 }
 
 /* ---------- Play mode: the ad on the left, everything about it on the right ---------- */
@@ -68,6 +70,12 @@ button svg, a svg { width: 20px; height: 20px; flex: none; }
   column-gap: clamp(20px, 3vw, 56px);
   padding: 20px clamp(20px, 3vw, 48px) 28px clamp(16px, 2.4vw, 40px);
 }
+.now { position: relative; overflow: hidden; }
+.now > * { position: relative; }
+.now > .world { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.head, .side, .stage { pointer-events: none; }
+.head > *, .side > *, .stage > * { pointer-events: auto; }
+.head h1, .head p { pointer-events: none; }
 .links { grid-area: links; display: flex; gap: 4px; }
 .links .brand { margin-left: 0; }
 .stage { grid-area: stage; display: flex; min-height: 0; }
@@ -160,14 +168,31 @@ select option { color: #14110a; background: #fff; }
 .switch input:checked::before { background: var(--bg); transform: translateX(18px); }
 
 /* ---------- Stage and phones ---------- */
-.stage.can-scroll { overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.stage.can-scroll { overflow: auto; pointer-events: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .deck { display: grid; grid-template-columns: repeat(var(--columns, 1), auto); gap: 24px; margin: auto; align-items: end; justify-items: center; }
 .deck figcaption { display: grid; height: 46px; margin-top: 8px; text-align: center; font-size: 14px; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .play-bar { display: none; }
 
 .phone { position: relative; margin: auto; }
-.phone-body { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; background: #17181b; box-shadow: inset 0 0 0 3px #3b3d43, 0 34px 60px -18px rgb(0 0 0 / .55); }
-.screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; isolation: isolate; }
+.phone.is-turning, .phone.is-tilted { perspective: 1500px; }
+.phone-turn { width: 100%; height: 100%; }
+.is-turning .phone-turn, .is-tilted .phone-turn, .is-turning .phone-body, .is-tilted .phone-body { transform-style: preserve-3d; }
+.phone-body { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.front, .back, .edge { position: absolute; inset: 0; border-radius: inherit; }
+.front { background: #17181b; box-shadow: inset 0 0 0 3px #3b3d43, 0 34px 60px -18px rgb(0 0 0 / .55); }
+.edge, .back { display: none; }
+.is-turning .front, .is-tilted .front { transform: translateZ(18px); backface-visibility: hidden; }
+.is-turning .edge, .is-tilted .edge { display: block; background: #4b4e56; }
+.edge:nth-child(1) { transform: translateZ(15px); background: #6b6f79 !important; }
+.edge:nth-child(2) { transform: translateZ(8px); }
+.edge:nth-child(3) { transform: translateZ(1px); }
+.edge:nth-child(4) { transform: translateZ(-7px); }
+.edge:nth-child(5) { transform: translateZ(-15px); background: #6b6f79 !important; }
+.is-turning .back { display: block; transform: translateZ(-18px) rotateY(180deg); backface-visibility: hidden; background: #22242a; box-shadow: inset 0 0 0 4px #4b4e56; }
+.lens { position: absolute; top: 34px; left: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; border-radius: 34px; background: #2f323a; }
+.lens i { width: 52px; height: 52px; border: 7px solid #50545f; border-radius: 50%; background: #0b0c10; }
+.back-name { position: absolute; inset: auto 40px 60px; font: 400 58px/1.02 "Dela Gothic One", "Be Vietnam Pro", system-ui, sans-serif; color: #fff; }
+.front .screen { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; isolation: isolate; }
 .screen iframe { display: block; border: 0; background: #000; }
 .glass { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; pointer-events: none; }
 .phone-button { display: none; position: absolute; width: 58px; height: 58px; border: 3px solid #4a4d55; border-radius: 50%; }
@@ -204,13 +229,13 @@ select option { color: #14110a; background: #fff; }
 /* ---------- Player: the ad fills the window under a slim bar ---------- */
 .is-full, .is-full body { overflow: hidden; }
 .is-full .strip, .is-full .now > :not(.stage), .is-full footer, .is-full .mobile-top { visibility: hidden; }
-.is-full .stage { position: fixed; inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0; z-index: 10; display: block; padding: 0; overflow: hidden; background: #000; }
+.is-full .now > .stage { position: fixed; pointer-events: auto; inset: calc(52px + env(safe-area-inset-top, 0px)) 0 0; z-index: 10; display: block; padding: 0; overflow: hidden; background: #000; }
 .is-full .play-bar { position: fixed; inset: 0 0 auto; display: flex; align-items: center; gap: 4px; height: calc(52px + env(safe-area-inset-top, 0px)); padding: env(safe-area-inset-top, 0px) 6px 0; background: var(--bg); }
 .play-bar b { flex: 1; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .play-bar button { display: grid; place-items: center; width: 48px; height: 48px; }
 .is-full .deck { display: block; margin: 0; }
 .is-full .phone { margin: 0; }
-.is-full .phone-body { box-shadow: none; }
+.is-full .front { box-shadow: none; }
 .is-full .glass, .is-full .phone-button, .is-full .home-bar { display: none; }
 
 .mobile-top { display: none; }
@@ -231,7 +256,8 @@ footer { font-size: 14px; }
   .device { padding-inline: 5px; font-size: 13px; }
   .shelf { --draw: .8; }
 }
-@media (min-width: 900px) and (max-height: 720px) {
+@media (min-width: 900px) and (max-height: 760px) {
+  .strip-hero { display: none; }
   .shelf { --draw: .62; }
   .checks { margin-top: 14px; }
   [data-mode=test] .checks > div { padding: 6px 0; }
@@ -253,6 +279,7 @@ footer { font-size: 14px; }
   .strip-text b { font-size: clamp(25px, 7.4vw, 44px); line-height: 1.05; margin-bottom: 4px; }
   .strip-text > span { display: block; }
   .strip-text .strip-note { font-weight: 600; }
+  .strip-hero { position: absolute; z-index: 1; right: 27%; bottom: 4px; width: 25%; height: 44%; max-height: none; margin: 0; }
   .strip-phone { flex: none; width: clamp(118px, 34vw, 200px); margin: 0; padding: 5px; border-radius: 20px; transform: rotate(4deg); }
   .strip-phone img { border-radius: 15px; }
   footer { padding: 20px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }

@@ -40,6 +40,7 @@
   <main id="app" data-mode="play">
     <!-- One colour strip per game is added here; #now opens in place of the selected one -->
     <section id="now" class="now" aria-label="Selected ad">
+      <canvas id="world" class="world" aria-hidden="true"></canvas>
       <nav class="links">
         <a class="brand" href="../../"><img src="assets/avatar.png" alt="" width="36" height="36"><b>DinDun</b></a>
         <a class="plain" href="../../"><svg><use href="#i-back"/></svg>Portfolio</a>
@@ -65,7 +66,7 @@
 
       <button type="button" id="closeTest" class="close-test"><svg><use href="#i-back"/></svg><span>All ads</span></button>
 
-      <div class="controls" role="toolbar" aria-label="Playback">
+      <div class="controls" id="controls" role="toolbar" aria-label="Playback">
         <button type="button" id="restart" title="Restart (R)"><svg><use href="#i-restart"/></svg><span>Restart</span></button>
         <button type="button" id="rotate" title="Rotate (O)"><svg><use href="#i-rotate"/></svg><span>Rotate</span></button>
         <button type="button" id="mute" title="Sound (M)"><svg><use href="#i-sound"/></svg><span id="muteText">Sound</span></button>
@@ -119,6 +120,7 @@
   <script src="app/devices.js"></script>
   <script src="app/bridge.js"></script>
   <script src="app/phone.js"></script>
+  <script src="app/world.js"></script>
   <script src="app/main.js"></script>
 </body>
 </html>

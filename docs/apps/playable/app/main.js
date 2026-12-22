@@ -11,7 +11,7 @@
 
   const CONFIG = global.APP_CONFIG;
   const DEVICES = global.DEVICES;
-  const { Phone, AdBridge } = global;
+  const { Phone, AdBridge, World } = global;
   const MB = 1048576;
   const MAX_COMPARE = 6;
   const ZOOM = { min: 0.4, max: 2, step: 0.1, fitMax: 1.25 };
@@ -64,6 +64,7 @@
   const gallery = global.matchMedia('(max-width: 899px)');
   const stage = $('stage');
   const app = $('app');
+  const world = new World($('world'));
 
   /* ------------------------------------------------------------------ *
    * Catalog
@@ -93,7 +94,15 @@
       if (game.note) text.append(node('span', 'strip-note', game.note));
       const phone = node('span', 'strip-phone');
       phone.append(img);
-      button.append(text, phone);
+      button.append(text);
+      const still = global.WORLDS[game.world] && global.WORLDS[game.world].still;
+      if (still) {
+        const hero = node('img', 'strip-hero');
+        hero.src = `assets/worlds/${still}.webp`;
+        hero.alt = '';
+        button.append(hero);
+      }
+      button.append(phone);
       button.addEventListener('click', () => select(game, latest(game), true));
       app.append(button);
     });
@@ -147,7 +156,7 @@
     state.version = version;
     state.html = null;
     state.phones.forEach((phone) => phone.showCover(posterUrl(game), 'Loading'));
-    const show = () => { renderSelected(); syncControls(); layout(); };
+    const show = () => { renderSelected(); syncControls(); world.show(game.world); layout(); };
     if (gallery.matches) {
       show();
       if (!fromClick) return;
@@ -158,8 +167,12 @@
       load();
       return;
     }
-    if (!fromClick) { show(); load(); return; }
-    swap(show).then(() => { if (run === state.run) load(); });
+    if (!fromClick) { show(); if (state.mode === 'play') spin(); load(); return; }
+    swap(show).then(() => {
+      if (run !== state.run) return;
+      if (state.mode === 'play') spin();
+      load();
+    });
   }
 
   function step(delta) {
@@ -289,7 +302,7 @@
     phones.forEach((phone) => phone.setDevice(phone.device, orientation));
     const width = stage.clientWidth;
     const height = stage.clientHeight;
-    if (state.full) { phones[0].setFull(width, height); return; }
+    if (state.full) { phones[0].setFull(width, height); arrangeWorld(); return; }
     if (!width || !height) return;
 
     const style = getComputedStyle(stage);
@@ -319,6 +332,7 @@
     $('deck').style.setProperty('--columns', columns);
     $('zoomValue').textContent = `${Math.round(scale * 100)}%`;
     $('zoomValue').setAttribute('aria-label', `Zoom ${Math.round(scale * 100)}%, fit to window`);
+    arrangeWorld();
   }
 
   function setZoom(delta) {
@@ -328,15 +342,86 @@
     layout();
   }
 
+  /** The phone turns round from its back while the ad downloads. */
+  function spin() {
+    const [phone] = state.phones;
+    phone.backName.textContent = state.game.name;
+    phone.move(`rotateX(8deg) rotateY(${CONFIG.games.indexOf(state.game) % 2 ? 180 : -180}deg) rotateZ(-6deg)`, 1100);
+  }
+
+  /** Hands the world the page's solid parts: phone, title lines, text column. */
+  function arrangeWorld() {
+    const on = state.mode === 'play' && !state.full && !gallery.matches;
+    world.setActive(on);
+    if (!on || !state.game) return;
+    const origin = $('now').getBoundingClientRect();
+    const box = (r, pad = 0) => [r.left - origin.left - pad, r.top - origin.top - pad, r.right - origin.left + pad, r.bottom - origin.top + pad];
+    const range = document.createRange();
+    range.selectNodeContents($('title'));
+    // One rectangle per line, trimmed to the letters
+    const lines = [...range.getClientRects()].map((r) => { const b = box(r); const trim = (b[3] - b[1]) * 0.16; b[1] += trim; b[3] -= trim; return b; });
+    const phone = box(state.phones[0].el.getBoundingClientRect());
+    const blurb = box($('blurb').getBoundingClientRect());
+    const side = box(document.querySelector('.side').getBoundingClientRect());
+    const links = box(document.querySelector('.links').getBoundingClientRect());
+    // Wall to wall, so nothing slips past the text and keeps falling forever
+    const column = [phone[2], blurb[1], origin.width + 200, origin.height + 200];
+    const wide = state.orientation !== 'portrait';
+    if (wide) {
+      // The phone lies across the top, so props drop out from under it, beside the buttons
+      const controls = box($('controls').getBoundingClientRect());
+      const open = box($('openTest').getBoundingClientRect());
+      const right = links[2];
+      world.arrange(origin.width, origin.height, [phone, controls, open, [-200, side[1], origin.width + 200, origin.height + 200]],
+        { left: open[2] + 12, right, top: controls[3], floor: side[1], spawn: phone[3] });
+      return;
+    }
+    const top = Math.min(...lines.map((line) => line[1]));
+    world.arrange(origin.width, origin.height, [...lines, phone, column], { left: side[0], right: side[2], top: links[3], floor: top, spawn: 0 });
+  }
+
+  function bindTilt() {
+    if (!global.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+    let x = 0;
+    let y = 0;
+    let toX = 0;
+    let toY = 0;
+    let queued = false;
+    const ease = () => {
+      queued = false;
+      const [phone] = state.phones;
+      if (state.mode !== 'play' || state.full || phone.moving) { x = y = toX = toY = 0; if (!phone.moving) phone.tilt(0, 0); return; }
+      x += (toX - x) * 0.14;
+      y += (toY - y) * 0.14;
+      if (Math.abs(toX - x) + Math.abs(toY - y) < 0.06) { x = toX; y = toY; } else { queued = true; requestAnimationFrame(ease); }
+      phone.tilt(x, y);
+    };
+    const aim = (nx, ny) => { toX = nx; toY = ny; if (!queued) { queued = true; requestAnimationFrame(ease); } };
+    // Over the ad the phone lies flat, so taps land exactly where they look
+    $('now').addEventListener('pointermove', (event) => {
+      const r = state.phones[0].el.getBoundingClientRect();
+      const inside = event.clientX > r.left - 12 && event.clientX < r.right + 12 && event.clientY > r.top && event.clientY < r.bottom;
+      if (inside || event.buttons) { aim(0, 0); return; }
+      aim(clamp((r.top + r.height / 2 - event.clientY) / 60, -7, 7), clamp((event.clientX - r.left - r.width / 2) / 45, -13, 13));
+    });
+    // The ad swallows pointermove, so entering its frame has to count too
+    $('now').addEventListener('pointerover', (event) => { if (event.target.closest('.phone')) aim(0, 0); });
+    $('now').addEventListener('pointerleave', () => aim(0, 0));
+  }
+
   function rotate() {
     const order = ['portrait', 'landscape', 'flipped'];
     setOrientation(order[(order.indexOf(state.orientation) + 1) % 3]);
   }
 
   function setOrientation(value) {
+    const angle = { portrait: 0, landscape: -90, flipped: 90 };
+    let turn = angle[state.orientation] - angle[value];
+    if (turn > 180) turn -= 360;
     state.orientation = value;
-    layout();
     syncControls();
+    layout();
+    if (!state.full) state.phones.forEach((phone) => phone.move(`rotateX(0deg) rotateY(0deg) rotateZ(${turn}deg)`, 620));
   }
 
   function setFull(on) {
@@ -634,9 +719,11 @@
   }
 
   global.addEventListener('message', (event) => {
-    if (!event.data || event.data.from !== 'ad-lab' || event.data.type !== 'store') return;
+    if (!event.data || event.data.from !== 'ad-lab') return;
     const phone = state.phones.find((item) => item.iframe.contentWindow === event.source);
-    if (phone) onStoreTap(phone, String(event.data.url || ''));
+    if (!phone) return;
+    if (event.data.type === 'tap') world.tap();
+    if (event.data.type === 'store') { onStoreTap(phone, String(event.data.url || '')); world.cheer(); }
   });
 
   /* ------------------------------------------------------------------ *
@@ -669,6 +756,9 @@
     renderDevices();
     setupControls();
     buildStage();
+    bindTilt();
+    // Title lines move once the display font arrives
+    if (document.fonts) document.fonts.ready.then(arrangeWorld);
     setInterval(sampleFps, 500);
     const game = linked || CONFIG.games[0];
     select(game, linked && game.versions[version] ? version : latest(game), false);
